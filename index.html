@@ -1,0 +1,1978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A retro browser RPG where every attack is a Linux command. Explore, fight monsters and storm castles by typing real shell commands.">
+<meta name="theme-color" content="#11132a">
+<title>Shell Knight Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: title screen first; then a handheld console (screen + pad) beside a Spell Terminal, with a slide-out menu drawer */
+:root{
+  --page:#11132a; --plastic:#2c3060; --plastic2:#222650; --bezel:#14162f; --void:#07080f;
+  --ink:#24203a; --box:#f8f3e3; --box2:#e8dfc4; --frame:#3f8f86;
+  --gold:#f2b544; --gold-deep:#b4561f; --red:#e5484d; --teal:#7fd8c6; --muted:#a3a7c8; --parch:#f1e8cf;
+  --hp-g:#4cd06a; --hp-y:#f2c230; --hp-r:#e8483f; --xp:#5aa8ff;
+  --term:#0b0e1c; --line:#3a3f70; --shadow:#06070f; --scrim:#05060ecc;
+  --dusk1:#141640; --dusk2:#4b2f6e; --dusk3:#e98a5e; --hill1:#2e5d3e; --hill2:#1d3f2b; --sil:#241c3d; --cloud:#f3e6d6;
+  --l1-sky:#9fd3e8; --l1-gr:#7cbf5a; --l1-plat:#5f9e45;
+  --l2-sky:#6f8fd0; --l2-gr:#4e8f72; --l2-plat:#3a7058;
+  --l3-sky:#6a3348; --l3-gr:#7a5e56; --l3-plat:#5a4440;
+  --f-pixel:'Pixelify Sans','Courier New',monospace;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--page);color:var(--parch)}
+body{font-family:var(--f-pixel);font-size:1rem;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--f-mono);font-size:.86em;background:#1f2448;color:var(--teal);padding:.05em .35em;border-radius:2px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+
+/* ---------- Title ---------- */
+.title{position:relative;min-height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0a0c26;
+  padding-block:40px 60px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.title.leaving{animation:leave .55s steps(6) forwards}
+@keyframes leave{to{filter:brightness(4) saturate(0);opacity:0}}
+.tscene{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.title-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:520px;text-align:center}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:.9;animation:drop .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}}
+.logo .top{font-size:clamp(1.3rem,5vw,2rem);letter-spacing:.5em;color:var(--teal);margin-left:.5em}
+.logo .main{position:relative;font-size:clamp(3rem,13vw,6rem);font-weight:700;color:var(--gold);letter-spacing:.04em;
+  text-shadow:0 4px 0 var(--gold-deep),0 8px 0 var(--ink),0 14px 16px var(--shadow)}
+.logo .main::after{content:attr(data-text);position:absolute;inset:0;color:transparent;text-shadow:none;
+  background:linear-gradient(105deg,transparent 40%,#fff8dcd0 50%,transparent 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.tagline{color:var(--parch);font-size:1.05rem;text-shadow:0 2px 0 #0a0c26}
+.duel{display:flex;align-items:flex-end;gap:28px;min-height:110px}
+.duel canvas{image-rendering:pixelated;display:block}
+.duel figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.duel figcaption{font-size:.8rem;color:var(--gold);background:#0a0c26b0;padding:1px 8px;border-radius:4px;letter-spacing:.04em}
+.duel .k canvas{animation:bobk 1s steps(2) infinite}
+.duel .s{animation:squash .8s steps(2) infinite;transform-origin:bottom}
+@keyframes bobk{50%{transform:translateY(-4px)}}
+@keyframes squash{50%{transform:scale(1.12,.86)}}
+.vs{font-size:1.4rem;color:var(--red);font-weight:700;align-self:center;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.tbox-menu{background:var(--box);color:var(--ink);border:4px solid var(--ink);border-radius:8px;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px var(--frame),6px 6px 0 var(--shadow);
+  padding:14px 18px;width:min(100%,340px);display:flex;flex-direction:column;gap:4px;text-align:left}
+.tbox-menu button{background:none;border:0;padding:8px 8px 8px 30px;position:relative;text-align:left;font-size:1.25rem;font-weight:600;border-radius:4px}
+.tbox-menu button small{display:block;font-size:.8rem;font-weight:400;color:#6a6580}
+.tbox-menu button.sel::before{content:"";position:absolute;left:8px;top:15px;border-left:10px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent;animation:blink .8s steps(2) infinite}
+.tbox-menu button:hover{background:var(--box2)}
+.tbox-menu button.warn{color:var(--red)}
+@keyframes blink{50%{opacity:0}}
+.how{background:var(--box);color:var(--ink);border:4px solid var(--ink);border-radius:8px;padding:14px 18px;width:min(100%,460px);text-align:left;font-family:var(--f-pixel);font-size:.98rem;display:flex;flex-direction:column;gap:8px}
+.how code{background:var(--ink);color:var(--teal)}
+.press{font-size:.9rem;color:var(--parch);animation:blink 1.2s steps(2) infinite}
+.credit{font-size:.78rem;color:var(--parch);opacity:.75;text-shadow:0 1px 0 #000}
+.press{text-shadow:0 2px 0 #0a0c26}
+/* Wide screens: content on the left, the castle on the right */
+@media (min-width:900px) and (min-aspect-ratio:6/5){
+  .title{justify-content:flex-start}
+  .title-inner{margin-left:max(3vw,24px)}
+  .title-inner::before{content:"";position:absolute;inset:-12% -22%;background:radial-gradient(closest-side,#07081cb3,transparent);z-index:-1;pointer-events:none}
+}
+/* Phones: logo at the top, menu at the bottom, castle visible between them */
+@media (max-width:699px){
+  .title{align-items:stretch;padding-block:28px 24px}
+  .title-inner{justify-content:space-between;min-height:calc(100svh - 52px);gap:12px}
+  .duel{display:none}
+  .tbox-menu{margin-top:auto}
+  .tbox-menu button{padding-block:6px}
+  .arm-stage{height:116px}
+  #armBig{width:calc(15 * 5px)!important;height:calc(17 * 5px)!important}
+  .roster{grid-template-columns:repeat(4,1fr);gap:6px}
+  .ovl-card{padding:14px}
+}
+@media (pointer:coarse){.press{display:none}}
+
+/* ---------- Game layout ---------- */
+.game{max-width:1200px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:18px;align-items:start}
+@media (min-width:1060px){
+  html{font-size:clamp(16px,calc(6px + .66vw),24px)}
+  .game{max-width:none;justify-content:center;align-items:stretch;
+    grid-template-columns:min(calc((100svh - 8.2rem) * 4 / 3),calc(100vw - 420px)) minmax(340px,min(46vw,760px))}
+  .terminal{min-height:0}
+  .tlog{height:auto;flex:1 1 0;min-height:7rem}
+}
+@media (max-width:1059px){.console{width:100%;max-width:max(320px,calc((100svh - 3rem) * 4 / 3));justify-self:center}}
+.console{background:linear-gradient(var(--plastic),var(--plastic2));border-radius:18px 18px 46px 18px;padding:16px 16px 18px;box-shadow:inset 0 2px 0 #ffffff1f,6px 8px 0 var(--shadow);min-width:0;animation:rise .5s ease-out both}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.bezel{background:var(--bezel);border-radius:10px 10px 26px 10px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.bezel-label{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);margin-right:6px;vertical-align:middle}
+.screen-wrap{container-type:inline-size;width:100%}
+.screen{position:relative;width:100%;aspect-ratio:4/3;background:var(--void);overflow:hidden;border-radius:4px;font-size:clamp(11px,3.4cqw,40px);line-height:1.35;color:var(--ink);user-select:none;-webkit-user-select:none}
+.screen canvas#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.screen.flash{animation:flash .6s steps(1)}
+@keyframes flash{0%,40%,80%{filter:invert(1)}20%,60%,100%{filter:none}}
+.fade{position:absolute;inset:0;background:var(--void);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+.fade.on{opacity:1}
+.wipe{position:absolute;inset:0;display:grid;grid-template-rows:repeat(8,1fr);pointer-events:none;z-index:31}
+.wipe i{background:var(--void);transform:scaleX(0)}
+.wipe i:nth-child(odd){transform-origin:left}.wipe i:nth-child(even){transform-origin:right}
+.wipe.in i{animation:wipeIn .45s ease-in forwards;animation-delay:calc(var(--i)*35ms)}
+.wipe.out i{transform:scaleX(1);animation:wipeOut .4s ease-out forwards;animation-delay:calc(var(--i)*25ms)}
+@keyframes wipeIn{to{transform:scaleX(1)}}
+@keyframes wipeOut{to{transform:scaleX(0)}}
+
+/* HUD inside screen */
+.hud{position:absolute;top:2.5%;left:2.5%;right:2.5%;display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw;z-index:5;pointer-events:none}
+.chip,.menu-btn{background:var(--box);border:.5cqw solid var(--ink);border-radius:1.2cqw;padding:.6cqw 1.6cqw;font-size:.82em;box-shadow:.5cqw .5cqw 0 #0006}
+.chip{display:flex;flex-direction:column;gap:.5cqw;min-width:0}
+.chip b{font-weight:600;white-space:nowrap}
+.mini{display:flex;align-items:center;gap:1cqw;font-size:.8em}
+.mini .bar{width:16cqw}
+.menu-btn{pointer-events:auto;font-weight:600;color:var(--ink)}
+.menu-btn:hover{background:var(--box2)}
+.banner{position:absolute;left:2.5%;top:18%;z-index:6;background:var(--box);border:.5cqw solid var(--ink);border-radius:1.2cqw;padding:1.2cqw 3cqw;font-weight:700;font-size:1.05em;box-shadow:inset 0 0 0 .4cqw var(--box),inset 0 0 0 .8cqw var(--frame);transform:translateX(-130%);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.banner small{display:block;font-weight:400;font-size:.7em;color:#6a6580}
+.banner.show{transform:none}
+
+/* Text box */
+.tbox{position:absolute;left:2%;right:2%;bottom:2.5%;min-height:21cqw;z-index:12;background:var(--box);color:var(--ink);border:.6cqw solid var(--ink);border-radius:1.6cqw;
+  box-shadow:inset 0 0 0 .5cqw var(--box),inset 0 0 0 1cqw var(--frame);padding:2.6cqw 3.6cqw;display:flex;gap:2cqw;align-items:stretch;animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(12%);opacity:0}}
+.tbox p{flex:1;white-space:pre-line;min-width:0}
+.tarrow{position:absolute;right:3cqw;bottom:2cqw;border-top:1.6cqw solid var(--red);border-left:1.1cqw solid transparent;border-right:1.1cqw solid transparent;animation:nudge .6s steps(2) infinite}
+@keyframes nudge{50%{transform:translateY(.8cqw)}}
+.tmenu{display:grid;grid-template-columns:repeat(var(--cols,2),auto);gap:.4cqw 1.6cqw;align-content:center;border-left:.5cqw solid var(--ink);padding-left:2.4cqw}
+.tmenu button{background:none;border:0;padding:.6cqw .6cqw .6cqw 3cqw;position:relative;text-align:left;font-weight:600;font-size:1em;color:var(--ink);border-radius:.6cqw;white-space:nowrap}
+.tmenu button:hover{background:var(--box2)}
+.tmenu button.sel::before{content:"";position:absolute;left:.6cqw;top:50%;margin-top:-1cqw;border-left:1.6cqw solid var(--ink);border-top:1cqw solid transparent;border-bottom:1cqw solid transparent}
+
+/* Battle */
+.battle{position:absolute;inset:0;z-index:8;overflow:hidden;background:linear-gradient(var(--bsky) 0%,var(--bsky) 46%,var(--bgr) 46%,var(--bgr) 100%)}
+.battle.land1{--bsky:var(--l1-sky);--bgr:var(--l1-gr);--plat:var(--l1-plat)}
+.battle.land2{--bsky:var(--l2-sky);--bgr:var(--l2-gr);--plat:var(--l2-plat)}
+.battle.land3{--bsky:var(--l3-sky);--bgr:var(--l3-gr);--plat:var(--l3-plat)}
+.plat{position:absolute;border-radius:50%;background:var(--plat);box-shadow:inset 0 -1cqw 0 #0003}
+.plat.foe{right:3%;top:36%;width:42%;height:10%}
+.plat.me{left:0;bottom:30%;width:46%;height:9%}
+.bsprite{position:absolute;z-index:2}
+.bsprite canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.bsprite.foe{right:11%;bottom:59%}
+.bsprite.me{left:9%;bottom:34%}
+.bsprite.foe.enter{animation:inL .7s ease-out both}
+.bsprite.me.enter{animation:inR .7s ease-out both}
+@keyframes inL{from{transform:translateX(-170%)}}
+@keyframes inR{from{transform:translateX(170%)}}
+.bsprite.foe canvas.idle{animation:fbob 1.1s steps(2) infinite}
+@keyframes fbob{50%{transform:translateY(-3%)}}
+.hpbox{position:absolute;z-index:3;background:var(--box);border:.5cqw solid var(--ink);border-radius:1.4cqw;padding:1.2cqw 2cqw;font-size:.86em;box-shadow:.6cqw .6cqw 0 #0005;display:flex;flex-direction:column;gap:.6cqw}
+.hpbox.foe{left:4%;top:6%;width:45%;animation:inR .5s .5s ease-out both}
+.hpbox.me{right:3%;bottom:30%;width:47%;animation:inL .5s .6s ease-out both}
+.hpbox .nm{display:flex;justify-content:space-between;gap:1cqw;font-weight:700}
+.hpbox .nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hprow{display:flex;align-items:center;gap:1cqw}
+.hprow em{font-style:normal;font-weight:700;font-size:.75em;background:var(--gold-deep);color:var(--box);padding:0 1cqw;border-radius:.6cqw}
+.bar{flex:1;height:1.6cqw;min-height:5px;background:var(--ink);border-radius:1cqw;padding:.3cqw;display:flex}
+.bar i{display:block;height:100%;width:100%;border-radius:.7cqw;background:var(--hp-g);transition:width .6s ease-out,background-color .3s}
+.bar i.y{background:var(--hp-y)}.bar i.r{background:var(--hp-r)}
+.hpnum{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.xpbar{height:1cqw;min-height:3px;background:var(--ink);border-radius:1cqw;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--xp);transition:width .8s ease-out}
+.boss-tag{color:var(--red)}
+.pop-num{position:absolute;z-index:20;font-weight:700;font-size:1.5em;color:var(--hp-r);text-shadow:.4cqw .4cqw 0 var(--ink);pointer-events:none;animation:floatUp .9s ease-out forwards}
+.pop-num.good{color:var(--hp-g)}
+@keyframes floatUp{to{transform:translateY(-140%);opacity:0}}
+.itempop{position:absolute;left:50%;top:22%;z-index:15;transform:translateX(-50%);background:var(--box);border:.6cqw solid var(--ink);border-radius:1.6cqw;padding:1.6cqw 3cqw;font-weight:700;text-align:center;box-shadow:0 0 0 1cqw #f2b54466,.6cqw .6cqw 0 #0006;animation:item 2.4s ease-out forwards;white-space:nowrap}
+.itempop small{display:block;font-weight:400;font-size:.75em;color:#6a6580}
+@keyframes item{0%{transform:translate(-50%,40%) scale(.4);opacity:0}15%{transform:translate(-50%,0) scale(1.08);opacity:1}25%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-30%)}}
+.screen.shake{animation:shake .35s linear}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-2% 0}40%{translate:2% 1%}60%{translate:-1.5% -1%}80%{translate:1% 0}}
+.glow{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 50% 60%,#7fd8c680,transparent 65%);animation:glow 1s ease-out forwards}
+@keyframes glow{from{opacity:0}40%{opacity:1}to{opacity:0}}
+.ending{position:absolute;inset:0;z-index:25;background:var(--void);color:var(--parch);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;text-align:center;padding:4cqw}
+.ending h2{color:var(--gold);font-size:2em}
+.roll{max-height:40%;overflow:hidden;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.roll div{animation:roll 14s linear infinite;display:flex;flex-direction:column;gap:1cqw;font-family:var(--f-mono);font-size:.8em;color:var(--teal)}
+@keyframes roll{from{transform:translateY(40%)}to{transform:translateY(-100%)}}
+.ending .row{display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center}
+
+/* Pad */
+.pad{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:16px 8px 2px}
+.dpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
+.dpad button{background:var(--bezel);border:0;border-radius:6px;box-shadow:0 3px 0 var(--shadow);touch-action:none;color:var(--muted);font-size:.8rem}
+.dpad button:active,.dpad button.on{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow);color:var(--gold)}
+.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.dpad .c{grid-area:2/2;background:var(--bezel);border-radius:2px}
+.mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pill{background:var(--bezel);border:0;border-radius:20px;padding:6px 16px;font-size:.78rem;letter-spacing:.14em;color:var(--muted);box-shadow:0 3px 0 var(--shadow)}
+.pill:active{transform:translateY(2px)}
+.keys{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.5}
+.ab{display:flex;gap:14px;align-items:center;transform:rotate(-18deg)}
+.ab button{width:54px;height:54px;border-radius:50%;border:0;background:var(--red);color:var(--box);font-weight:700;font-size:1.1rem;box-shadow:0 4px 0 #7a1d22;touch-action:none}
+.ab button:active{transform:translateY(3px);box-shadow:0 1px 0 #7a1d22}
+.ab .b{margin-top:30px}
+
+/* Terminal */
+.terminal{background:var(--term);border:3px solid var(--line);border-radius:12px;box-shadow:6px 8px 0 var(--shadow);display:flex;flex-direction:column;min-width:0;transition:border-color .3s,box-shadow .3s;animation:rise .5s .1s ease-out both}
+.terminal.active{border-color:var(--gold);box-shadow:0 0 0 4px #f2b54433,6px 8px 0 var(--shadow)}
+.t-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid var(--line);font-size:.78rem;letter-spacing:.16em;color:var(--muted)}
+.t-head b{color:var(--parch);font-weight:600}
+.t-head span:last-child{margin-left:auto;color:var(--gold)}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:4px}
+.terminal.active .dots i:first-child{background:var(--gold);animation:blink 1s steps(2) infinite}
+.riddle{padding:14px 16px;display:flex;flex-direction:column;gap:9px;border-bottom:2px solid var(--line)}
+.r-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.eyebrow{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.tries{margin-left:auto;font-size:.8rem;color:var(--muted)}
+.q{font-size:1.12rem;line-height:1.4;color:var(--parch);max-width:62ch}
+.riddle pre{margin:0;font-family:var(--f-mono);font-size:.8rem;background:#060812;padding:8px 10px;border-left:3px solid var(--line);overflow-x:auto;color:var(--muted)}
+.r-foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.hinttxt{color:var(--teal);font-size:.95rem}
+.combo{margin-left:auto;color:var(--gold);font-size:.85rem}
+.idle{color:var(--muted);font-size:.98rem;line-height:1.5}
+.tlog{height:clamp(130px,26vh,300px);overflow-y:auto;padding:10px 14px;font-family:var(--f-mono);font-size:.8rem;line-height:1.55;display:flex;flex-direction:column;gap:2px}
+.tlog div{white-space:pre-wrap;overflow-wrap:anywhere}
+.l-cmd{color:var(--parch)}.l-cmd span{color:var(--teal)}
+.l-out{color:var(--muted)}.l-good{color:var(--hp-g)}.l-bad{color:var(--hp-r)}.l-gold{color:var(--gold)}
+.cli{display:flex;align-items:center;gap:8px;border-top:2px solid var(--line);padding:8px 10px;flex-wrap:wrap}
+.cli label{font-family:var(--f-mono);font-size:.82rem;color:var(--teal);white-space:nowrap}
+.cli input{flex:1 1 150px;min-width:0;background:transparent;border:0;color:var(--parch);font-family:var(--f-mono);font-size:16px;padding:6px 2px;caret-color:var(--gold)}
+.cli input:focus{outline:none}
+.cli:focus-within{box-shadow:inset 0 0 0 1px var(--gold)}
+.btn{background:var(--plastic);border:2px solid var(--line);color:var(--parch);padding:.45em .9em;border-radius:6px;font-family:var(--f-pixel);font-size:.9rem;box-shadow:0 3px 0 var(--shadow)}
+.btn:hover{border-color:var(--gold)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:41;background:var(--plastic2);border-left:4px solid var(--ink);
+  transform:translateX(105%);transition:transform .35s cubic-bezier(.2,1,.3,1);overflow-y:auto;
+  padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 16px;display:flex;flex-direction:column;gap:12px}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center}
+.drawer h2{font-size:1.4rem;color:var(--gold)}
+.kcard{background:var(--box);color:var(--ink);border:4px solid var(--ink);border-radius:10px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.kcard canvas{image-rendering:pixelated;display:block}
+.kcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.9rem}
+.kcard dt{color:#6a6580}.kcard dd{margin:0;font-weight:600}
+.kcard .bars{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:.8rem}
+.kcard .hprow{gap:8px}
+details{background:var(--bezel);border:2px solid var(--line);border-radius:10px}
+summary{cursor:pointer;padding:12px 14px;font-size:1.05rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font-size:1.3rem;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+summary small{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:auto;margin-right:10px}
+.dbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.land{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px;border-radius:8px;background:var(--plastic2)}
+.land b{font-size:1rem}
+.land small{grid-column:1;color:var(--muted);font-size:.8rem}
+.tag{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:var(--line);justify-self:end}
+.tag.here{background:var(--gold);color:var(--ink)}.tag.won{background:var(--hp-g);color:var(--ink)}.tag.sealed{background:var(--ink);color:var(--muted)}
+.land .btn{grid-column:2;grid-row:2;justify-self:end;font-size:.78rem;padding:.3em .7em}
+.spells{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.spell{background:var(--plastic2);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.spell b{font-family:var(--f-mono);color:var(--gold)}
+.spell small{color:var(--muted);font-size:.75rem}
+.help{font-size:.92rem;line-height:1.5;color:var(--parch);display:flex;flex-direction:column;gap:6px}
+.drow{display:flex;gap:8px;flex-wrap:wrap}
+
+@media (max-width:1059px){.game.riddling .pad{display:none}}
+@media (max-width:520px){
+  .dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px)}
+  .ab button{width:48px;height:48px}
+  .keys{display:none}
+  .console{padding:12px 12px 14px}
+  .bezel{padding:8px 8px 10px}
+}
+/* Desktop browsers: no handheld frame, keyboard hints instead of the pad. Touch phones keep the console. */
+.desk-keys{display:none;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:.85rem;color:var(--muted);margin:4px 0 0}
+.desk-keys span{display:inline-flex;align-items:center;gap:4px}
+kbd{font-family:var(--f-pixel);font-size:.8rem;min-width:1.7em;text-align:center;padding:1px 6px;border:2px solid var(--line);border-bottom-width:3px;border-radius:5px;color:var(--parch);background:var(--plastic2)}
+@media (hover:hover),(pointer:fine){
+  .console{background:none;border-radius:0;padding:0;box-shadow:none}
+  .bezel{background:none;border-radius:0;padding:0;gap:12px}
+  .bezel-label,.pad{display:none}
+  .screen{border-radius:8px;box-shadow:0 0 0 3px var(--line),8px 10px 0 var(--shadow)}
+  .desk-keys{display:flex}
+}
+/* ---------- Overlay panels: Settings + Armory ---------- */
+.ovl{position:fixed;inset:0;z-index:60;background:var(--scrim);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fadeIn .2s;overflow-y:auto}
+.ovl-card{background:var(--plastic2);border:4px solid var(--ink);border-radius:14px;box-shadow:inset 0 0 0 3px var(--line),10px 12px 0 var(--shadow);width:min(100%,560px);padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px;animation:popIn .28s cubic-bezier(.2,1.4,.4,1);max-height:calc(100svh - 32px);overflow-y:auto}
+.ovl-card.armory{width:min(100%,1040px)}
+@keyframes popIn{from{transform:scale(.92);opacity:0}}
+.ovl-card header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ovl-card h2{font-size:1.6rem;color:var(--gold)}
+.set-grp{display:flex;flex-direction:column;gap:10px}
+.set-grp h3,.arm-side h4{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;gap:10px;align-items:baseline;margin:0}
+.arm-side h4 small{letter-spacing:0;text-transform:none;font-size:.8rem;color:var(--muted);opacity:.85}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{background:var(--bezel);border:3px solid var(--line);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;position:relative}
+.seg button b{font-size:1.15rem;font-weight:600}
+.seg button small{font-size:.78rem;color:var(--muted)}
+.seg button[aria-checked="true"]{border-color:var(--gold);background:#2d2a5a;box-shadow:0 0 0 3px #f2b54433}
+.seg button:hover{border-color:var(--teal)}
+.eq{position:absolute;right:10px;top:12px;display:flex;gap:2px;align-items:flex-end;height:14px;opacity:0}
+.eq i{width:3px;background:var(--gold);height:30%}
+.seg button.playing .eq{opacity:1}
+.seg button.playing .eq i{animation:eq .9s ease-in-out infinite}
+.seg button.playing .eq i:nth-child(2){animation-delay:-.3s}.seg button.playing .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+.set-status{font-size:.88rem;color:var(--teal);min-height:1.3em}
+.rng{display:grid;grid-template-columns:5.5em 1fr 3.2em;align-items:center;gap:12px;font-size:1rem}
+.rng output{text-align:right;font-family:var(--f-mono);font-size:.85rem;color:var(--gold)}
+.rng input{width:100%;accent-color:var(--gold);height:28px;cursor:pointer}
+.rng input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.set-note{font-size:.82rem;color:var(--muted)}
+.arm{display:grid;gap:20px}
+@media (min-width:760px){.arm{grid-template-columns:minmax(240px,300px) 1fr}}
+.arm-hero{background:var(--box);color:var(--ink);border:4px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px var(--frame);padding:16px;display:flex;flex-direction:column;gap:8px;align-self:start}
+.arm-stage{position:relative;height:150px;border-radius:6px;background:linear-gradient(#9fd3e8 0 62%,#7cbf5a 62%);display:flex;align-items:flex-end;justify-content:center;gap:22px;padding-bottom:12px;overflow:hidden}
+.arm-stage::before{content:"";position:absolute;left:50%;bottom:6px;width:70%;height:18px;transform:translateX(-50%);background:#5f9e45;border-radius:50%}
+.arm-stage.locked{filter:grayscale(1) brightness(.75)}
+.arm-stage canvas{position:relative;image-rendering:pixelated;display:block}
+#armBig{animation:bobk 1s steps(2) infinite}
+.arm-hero h3{font-size:1.4rem;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.arm-t{color:#6a6580;font-size:.92rem}
+.arm-perk{font-size:.98rem;line-height:1.4;border-left:3px solid var(--frame);padding-left:8px}
+.arm-stats{margin:4px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.arm-stats div{background:var(--box2);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column}
+.arm-stats dt{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#6a6580}
+.arm-stats dd{margin:0;font-size:1.2rem;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.arm-stats em{font-style:normal;font-size:.8rem;font-weight:600}
+.arm-stats em.up{color:#2f8a46}.arm-stats em.dn{color:#c0392b}
+.arm-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.kcard2{background:var(--bezel);border:3px solid var(--line);border-radius:10px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;transition:transform .12s}
+.kcard2 canvas{image-rendering:pixelated;display:block}
+.kcard2 span{font-size:.78rem;letter-spacing:.06em}
+.kcard2:hover,.kcard2:focus-visible{transform:translateY(-3px);border-color:var(--teal)}
+.kcard2.on{border-color:var(--gold);background:#2d2a5a}
+.kcard2.mine::after{content:"✓";position:absolute;top:2px;right:5px;color:var(--hp-g);font-size:.8rem}
+.kcard2.lock span{color:var(--muted)}
+.kcard2.lock::after{content:"🔒";position:absolute;top:2px;right:4px;font-size:.7rem}
+.skins{display:flex;flex-direction:column;gap:8px}
+.skinrow{display:grid;grid-template-columns:4.2em 1fr;align-items:center;gap:10px}
+.skinrow>span{font-size:.92rem;color:var(--parch)}
+.sws{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:34px;height:34px;border-radius:8px;border:3px solid var(--line);background:var(--c);padding:0;position:relative;box-shadow:inset 0 -6px 0 #00000033}
+.sw[style*="--c2"]{background:linear-gradient(135deg,var(--c) 0 58%,var(--c2) 58% 72%,var(--c) 72%)}
+.sw.none{background:repeating-linear-gradient(135deg,var(--bezel) 0 5px,#2a2f5a 5px 10px)}
+.sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),inset 0 -6px 0 #00000033}
+.sw:hover:not(:disabled),.sw:focus-visible{transform:scale(1.12)}
+.sw:disabled{opacity:.35;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+</head>
+<body>
+
+<section class="title" id="title">
+  <canvas class="tscene" id="tScene" aria-hidden="true"></canvas>
+  <div class="title-inner">
+    <h1 class="logo"><span class="top">SHELL</span><span class="main" data-text="KNIGHT">KNIGHT</span></h1>
+    <p class="tagline">A monster quest where every move is a Linux command</p>
+    <div class="duel"><figure class="k"><canvas id="tKnight" aria-hidden="true"></canvas><figcaption id="tKname">Sir Bash</figcaption></figure><span class="vs" aria-hidden="true">VS</span><canvas class="s" id="tSlime" aria-hidden="true"></canvas></div>
+    <nav class="tbox-menu" id="tmenu" aria-label="Main menu">
+      <button type="button" class="sel" data-t="play" id="tPlay">Play<small id="tPlaySub">Start your quest</small></button>
+      <button type="button" data-t="new" id="tNew" hidden>New game<small id="tNewSub">Erase the save and start over</small></button>
+      <button type="button" data-t="knights">Knights<small>Pick a hero and change skins</small></button>
+      <button type="button" data-t="settings">Settings<small>Music track and volume</small></button>
+      <button type="button" data-t="how">How to play</button>
+    </nav>
+    <div class="how" id="how" hidden>
+      <p>Walk the knight around each land. Tall grass hides monsters, chests hold better swords and armor, and every land has a castle to conquer.</p>
+      <p>Every action is a riddle. To attack, open a chest, drink a potion or run away, type a real Linux command in the <b>Spell Terminal</b>, like <code>ls -a</code> or <code>grep -i dragon bestiary.txt</code>.</p>
+      <p>Wrong spells let monsters strike back. Type <code>hint</code> for a clue or <code>man grep</code> for a pocket manual.</p>
+      <p>Keys: the arrow keys move the knight and choose options in every menu. Enter or Space selects, Esc goes back, M opens the menu. On a phone, use the on-screen D-pad and A/B buttons.</p>
+      <p>Open <b>Knights</b> to choose one of 12 heroes, each with a perk, and dress them in new helms, plumes, blades and shields. Three knights unlock as you conquer castles.</p>
+    </div>
+    <p class="press">Press Enter to play</p>
+    <p class="credit">Original creatures and art. Progress saves in this browser.</p>
+  </div>
+</section>
+
+<main class="game" id="game" hidden>
+  <div class="console">
+    <div class="bezel">
+      <div class="bezel-label"><span><span class="led"></span>Shell Knight</span><span id="landLabel">The Filefields</span></div>
+      <div class="screen-wrap">
+        <div class="screen" id="screen">
+          <canvas id="world" width="320" height="240" aria-label="Overworld"></canvas>
+          <div class="hud" id="hud">
+            <div class="chip"><b id="hudLand">The Filefields</b><div class="mini">HP<div class="bar"><i id="hudHp"></i></div><span id="hudHpTxt">30/30</span></div></div>
+            <button class="menu-btn" type="button" id="menuBtn">MENU</button>
+          </div>
+          <div class="banner" id="banner"></div>
+          <div class="battle land1" id="battle" hidden>
+            <div class="plat foe"></div><div class="plat me"></div>
+            <div class="bsprite foe" id="bFoe"><canvas id="cvFoe"></canvas></div>
+            <div class="bsprite me" id="bMe"><canvas id="cvMe"></canvas></div>
+            <div class="hpbox foe"><div class="nm"><b id="foeName">Syntax Slime</b><span id="foeLv">Lv3</span></div><div class="hprow"><em>HP</em><div class="bar"><i id="foeBar"></i></div></div></div>
+            <div class="hpbox me"><div class="nm"><b id="meName">BASH</b><span id="meLv">Lv1</span></div><div class="hprow"><em>HP</em><div class="bar"><i id="meBar"></i></div></div><div class="hpnum" id="meHp">30/30</div><div class="xpbar"><i id="meXp"></i></div></div>
+          </div>
+          <div class="tbox" id="tbox" hidden><p id="tbText"></p><div class="tmenu" id="tbMenu" hidden></div><span class="tarrow" id="tbArrow" hidden></span></div>
+          <div class="wipe" id="wipe" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div>
+          <div class="fade" id="fade"></div>
+        </div>
+      </div>
+      <p class="desk-keys"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move and choose</span><span><kbd>Enter</kbd> select</span><span><kbd>Esc</kbd> back</span><span><kbd>M</kbd> menu</span></p>
+    </div>
+    <div class="pad">
+      <div class="dpad" aria-label="Direction pad">
+        <button class="u" type="button" data-dir="up" aria-label="Up">▲</button>
+        <button class="l" type="button" data-dir="left" aria-label="Left">◀</button>
+        <span class="c"></span>
+        <button class="r" type="button" data-dir="right" aria-label="Right">▶</button>
+        <button class="d" type="button" data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <div class="mid">
+        <button class="pill" type="button" id="padMenu">MENU</button>
+        <p class="keys">Arrows / WASD move · Enter or Space = A<br>Esc = B · M = menu</p>
+      </div>
+      <div class="ab"><button class="b" type="button" id="btnB" aria-label="B button">B</button><button class="a" type="button" id="btnA" aria-label="A button">A</button></div>
+    </div>
+  </div>
+
+  <section class="terminal" id="terminal" aria-label="Spell Terminal">
+    <div class="t-head"><span class="dots"><i></i><i></i><i></i></span><b>SPELL TERMINAL</b><span id="tState">waiting</span></div>
+    <div class="riddle" id="riddle"></div>
+    <div class="tlog" id="tlog" role="log" aria-live="polite"></div>
+    <form class="cli" id="cli" autocomplete="off">
+      <label for="cmd" id="prompt">knight@filefields:~$</label>
+      <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="type a command">
+      <button class="btn gold" type="submit">Cast</button>
+    </form>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Game menu" aria-hidden="true">
+  <header><h2>Menu</h2><button class="btn" type="button" id="closeDrawer">Close</button></header>
+  <div class="kcard" id="kcard"></div>
+  <details id="dLands"><summary>Lands <small id="landsSum"></small></summary><div class="dbody" id="landsBody"></div></details>
+  <details id="dSpells"><summary>Spellbook <small id="spellsSum"></small></summary><div class="dbody" id="spellsBody"></div></details>
+  <details id="dHelp"><summary>How to play</summary><div class="dbody help">
+    <p>The arrow keys move the knight and choose options in menus (on a phone, use the D-pad). Press Enter or Space (A on a phone) to read signs, open chests, rest at inns and storm castle gates.</p>
+    <p>Tall grass hides wild monsters. In battle pick FIGHT, BAG or RUN; each one asks a riddle you answer in the Spell Terminal.</p>
+    <p>Two wrong answers reveal the right spell. Three first-try answers in a row make your strikes 1.5× stronger.</p>
+    <p>Conquer a castle to break the seal on the road north. Castle battles allow no running.</p>
+  </div></details>
+  <div class="drow"><button class="btn" type="button" id="armoryBtn">Armory</button><button class="btn" type="button" id="settingsBtn">Settings</button><button class="btn" type="button" id="quitBtn">Quit to title</button></div>
+</aside>
+<div class="ovl" id="ovl" hidden><div class="ovl-card" id="ovlCard" role="dialog" aria-modal="true" aria-label="Panel"></div></div>
+<script>
+(()=>{
+'use strict';
+/* ---------- command canonicalisation ---------- */
+function tokenize(s){
+  const out=[];let cur='',q=null,has=false;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){if(ch===q)q=null;else cur+=ch;continue;}
+    if(ch==='"'||ch==="'"){q=ch;has=true;continue;}
+    if(/\s/.test(ch)){if(cur||has){out.push(cur);cur='';has=false;}continue;}
+    if('|;<>&'.includes(ch)){
+      if(cur||has){out.push(cur);cur='';has=false;}
+      let op=ch;const nx=s[i+1];
+      if((ch==='>'&&nx==='>')||(ch==='&'&&nx==='&')||(ch==='|'&&nx==='|')){op+=nx;i++;}
+      out.push({op});continue;
+    }
+    cur+=ch;
+  }
+  if(cur||has)out.push(cur);
+  return out;
+}
+const NOFLAG=new Set(['find','kill','echo','printf']);
+const qt=t=>/\s/.test(t)?'"'+t+'"':t;
+const normArg=t=>{
+  if(t.length>1&&/\/$/.test(t)&&!/^\/+$/.test(t))t=t.replace(/\/+$/,'');
+  if(t.startsWith('./')&&t.length>2)t=t.slice(2);
+  return t;
+};
+function canonSeg(toks){
+  toks=toks.slice();
+  if((toks[0]==='sudo'||toks[0]==='doas')&&toks.length>1&&!toks[1].startsWith('-'))toks.shift();
+  if(!toks.length)return '';
+  const cmd=toks[0];const rest=toks.slice(1);
+  if(cmd==='tar'&&rest[0]&&/^[a-zA-Z]+$/.test(rest[0]))rest[0]='-'+rest[0];
+  if(NOFLAG.has(cmd))return [cmd,...rest.map(normArg)].map(qt).join(' ');
+  const flags=new Set();const pos=[];
+  for(const t of rest){
+    let m;
+    if((cmd==='head'||cmd==='tail')&&(m=t.match(/^-(\d+)$/))){flags.add('n');pos.push(m[1]);continue;}
+    if(/^-[a-zA-Z]+$/.test(t)){for(const c of t.slice(1))flags.add(c);continue;}
+    if((m=t.match(/^-([a-zA-Z])([^a-zA-Z].*)$/))){flags.add(m[1]);pos.push(normArg(m[2]));continue;}
+    pos.push(normArg(t));
+  }
+  return [cmd,...[...flags].sort().map(c=>'-'+c),...pos].map(qt).join(' ');
+}
+function canon(s){
+  const toks=tokenize(s.trim());const parts=[];let seg=[];
+  for(const t of toks){
+    if(typeof t==='object'){const c=canonSeg(seg);if(c)parts.push(c);parts.push(t.op);seg=[];}
+    else seg.push(t);
+  }
+  const c=canonSeg(seg);if(c)parts.push(c);
+  while(parts.length&&[';','&&','|'].includes(parts[parts.length-1]))parts.pop();
+  return parts.join(' ');
+}
+function cmdNames(s){
+  const toks=tokenize(s.trim());const names=[];let start=true;let afterRedir=false;
+  for(const t of toks){
+    if(typeof t==='object'){start=['|',';','&&','||'].includes(t.op);afterRedir=!start;continue;}
+    if(afterRedir){afterRedir=false;continue;}
+    if(start){let n=t;start=false;if(n==='sudo'||n==='doas'){start=true;continue;}if(n.startsWith('./'))n='./script';names.push(n);}
+  }
+  return names;
+}
+
+/* ---------- riddles ---------- */
+const TASKS=[];
+const T=(t,q,a,h,o,ctx)=>TASKS.push({t,q,a,h,o:o||'',ctx:ctx||''});
+// Tier 1 - files and navigation
+T(1,"Print the full path of the directory you are standing in.",["pwd"],"Three letters: Print Working Directory.","/home/knight");
+T(1,"List the files in the current directory.",["ls","ls ."],"Two letters, short for list.","armor.txt  map.txt  potions  sword.txt");
+T(1,"List every file here, including hidden ones whose names start with a dot.",["ls -a","ls -A","ls --all","ls -la","ls -lA","ls -lah","ls --almost-all"],"Give ls the 'all' flag: -a",".  ..  .secret_rune  armor.txt  map.txt");
+T(1,"List the files in long format, showing permissions, owner, size and date.",["ls -l","ls -la","ls -lh","ls -lah","ls -lA"],"ls with the 'long' flag.","-rw-r--r-- 1 knight knight 1204 Nov 25 09:12 map.txt");
+T(1,"Enter the directory named `dungeon`.",["cd dungeon"],"Change Directory: cd","");
+T(1,"Climb up to the parent directory.",["cd .."],"Two dots mean one level up.","");
+T(1,"Return to your home directory from anywhere.",["cd","cd ~","cd $HOME"],"cd on its own, or cd with the tilde.","");
+T(1,"Create a new directory called `camp`.",["mkdir camp"],"Make Directory.","");
+T(1,"Create the nested path `quests/2026/active` in one go, making any missing parents.",["mkdir -p quests/2026/active","mkdir --parents quests/2026/active"],"mkdir needs the 'parents' flag: -p","");
+T(1,"Create an empty file named `notes.txt`.",["touch notes.txt","> notes.txt"],"The command that touches a file into existence.","");
+T(1,"Copy `map.txt` to a new file called `map_backup.txt`.",["cp map.txt map_backup.txt"],"cp source destination","");
+T(1,"Copy the directory `potions` and everything inside it to `potions_old`.",["cp -r potions potions_old","cp -R potions potions_old","cp -a potions potions_old","cp --recursive potions potions_old"],"cp needs the recursive flag for directories: -r","");
+T(1,"Rename `old_sword.txt` to `sword.txt`.",["mv old_sword.txt sword.txt"],"Renaming is moving: mv old new","");
+T(1,"Move `goblin_ear.txt` into the directory `trophies`.",["mv goblin_ear.txt trophies"],"mv file directory","");
+T(1,"Delete the file `curse.txt`.",["rm curse.txt","rm -f curse.txt"],"Remove: rm","");
+T(1,"Delete the empty directory `cobwebs`.",["rmdir cobwebs","rm -d cobwebs","rm -r cobwebs","rm -rf cobwebs"],"There is a command made just for empty directories: rmdir","");
+T(1,"Delete the directory `lair` and everything inside it.",["rm -r lair","rm -rf lair","rm -R lair","rm --recursive lair"],"rm with the recursive flag -r (add -f to skip questions).","");
+T(1,"Print the contents of `scroll.txt` to the screen.",["cat scroll.txt","less scroll.txt","more scroll.txt"],"Named like a pet. It concatenates files.","Beware the Syntax Slime of the eastern meadow.");
+T(1,"Print the words `Hello Realm` in the terminal.",["echo Hello Realm",'echo "Hello Realm"','printf "Hello Realm"','printf "Hello Realm\\n"'],"echo repeats whatever you give it.","Hello Realm");
+T(1,"Write the word `victory` into `log.txt`, replacing whatever was there.",["echo victory > log.txt","printf victory > log.txt"],"echo, then redirect with a single >","");
+T(1,"Add the word `victory` to the end of `log.txt` without erasing it.",["echo victory >> log.txt","printf victory >> log.txt"],"A double >> appends instead of overwriting.","");
+T(1,"Find out which user you are logged in as.",["whoami","id -un","echo $USER"],"Ask the system: who am I?","knight");
+T(1,"Show where the program behind the `ls` command lives.",["which ls","command -v ls","type ls","whereis ls"],"which ...","/usr/bin/ls");
+T(1,"Show the list of commands you typed before.",["history"],"It's the word for the past.","  1  ls\n  2  cd dungeon\n  3  pwd");
+T(1,"List the contents of the system directory `/etc`.",["ls /etc"],"ls accepts a path.","fstab  hostname  hosts  passwd  ssh  systemd");
+T(1,"List files in long format with sizes in human-readable units like K and M.",["ls -lh","ls -lah","ls -l -h","ls -lAh"],"Combine long format -l with human-readable -h.","-rw-r--r-- 1 knight knight 4.2K Nov 25 map.txt");
+T(1,"Open the manual page for the `cp` command.",["man cp","cp --help","info cp"],"The manual: man","CP(1)  User Commands\nNAME  cp - copy files and directories");
+T(1,"Show today's date and time.",["date"],"Four letters.","Wed Nov 25 09:55:00 CET 2026");
+// Tier 2 - reading, searching, pipes
+T(2,"Show only the first 10 lines of `tome.txt`.",["head tome.txt","head -n 10 tome.txt"],"The top of a file is its head.","Chapter I: The Shell\nChapter II: The Pipe\n...");
+T(2,"Show the last 5 lines of `battle.log`.",["tail -n 5 battle.log","cat battle.log | tail -n 5"],"tail, with -n for the number of lines.","[09:51] bat flees\n[09:52] knight heals\n...");
+T(2,"Watch `battle.log` live, printing new lines as they are written.",["tail -f battle.log","tail -F battle.log","tail --follow battle.log"],"tail can follow a file: -f","[09:55] slime attacks\n[09:56] knight strikes");
+T(2,"Find the lines containing `dragon` in `bestiary.txt`.",["grep dragon bestiary.txt","cat bestiary.txt | grep dragon"],"grep pattern file","red dragon - lair: mountains\nsea dragon - lair: coast","$ head -3 bestiary.txt\nred dragon - lair: mountains\ncave troll - lair: bridges\nsea dragon - lair: coast");
+T(2,"Search `bestiary.txt` for `dragon`, ignoring upper and lower case.",["grep -i dragon bestiary.txt","cat bestiary.txt | grep -i dragon"],"grep has an ignore-case flag: -i","Red Dragon - lair: mountains\nsea DRAGON - lair: coast");
+T(2,"Count the lines in `bestiary.txt`.",["wc -l bestiary.txt","cat bestiary.txt | wc -l","wc -l < bestiary.txt"],"wc counts things. Lines: -l","42 bestiary.txt");
+T(2,"Count the words in `ballad.txt`.",["wc -w ballad.txt","cat ballad.txt | wc -w","wc -w < ballad.txt"],"wc with the words flag.","318 ballad.txt");
+T(2,"Count how many lines of `quests.txt` contain `gold`.",["grep -c gold quests.txt","grep gold quests.txt | wc -l","cat quests.txt | grep gold | wc -l"],"grep can count matches with -c","7");
+T(2,"Search every file inside the directory `library` for the word `curse`.",["grep -r curse library","grep -R curse library","grep -rn curse library","grep -ri curse library","grep -rl curse library","grep -rni curse library"],"grep's recursive flag: -r","library/vol3.txt: the curse of the null pointer");
+T(2,"Show the lines of `runes.txt` that do NOT contain `false`.",["grep -v false runes.txt","cat runes.txt | grep -v false"],"grep can invert its match with -v","rune of fire = true\nrune of ice = true","$ cat runes.txt\nrune of fire = true\nrune of mud = false\nrune of ice = true");
+T(2,"Show line numbers for the lines in `oath.txt` that mention `honor`.",["grep -n honor oath.txt"],"grep -n prints line numbers.","3:I swear by my honor\n9:honor before glory");
+T(2,"Sort the names in `heroes.txt` alphabetically.",["sort heroes.txt","cat heroes.txt | sort"],"The command is the verb itself.","Aria\nBrom\nCedric");
+T(2,"Sort `scores.txt` by number, highest first.",["sort -nr scores.txt","sort --numeric-sort --reverse scores.txt","cat scores.txt | sort -nr"],"sort -n for numeric, -r for reverse.","980\n720\n455");
+T(2,"Print `loot.txt` with duplicate lines removed. The file is not sorted.",["sort loot.txt | uniq","sort -u loot.txt","cat loot.txt | sort | uniq","cat loot.txt | sort -u"],"uniq only removes neighbours, so sort first (or use sort -u).","gem\ngold\npotion","$ cat loot.txt\ngold\npotion\ngold\ngem\npotion");
+T(2,"Count how many times each line appears in `kills.txt`.",["sort kills.txt | uniq -c","cat kills.txt | sort | uniq -c"],"sort, then pipe into uniq -c","  4 bat\n  2 goblin\n  9 slime");
+T(2,"Find every file named `key.txt` anywhere below the current directory.",["find . -name key.txt","find -name key.txt","find . -type f -name key.txt","find . -iname key.txt"],"find WHERE -name WHAT","./ruins/chest/key.txt");
+T(2,"Find all files ending in `.log` under `/var/log`.",["find /var/log -name *.log","find /var/log -type f -name *.log","find /var/log -iname *.log","find /var/log -name *log"],"find PATH -name \"PATTERN\", with a * wildcard in the pattern.","/var/log/castle.log\n/var/log/pacman.log");
+T(2,"Find all directories (not files) under the current directory.",["find . -type d","find -type d"],"find has -type, and d means directory.",".\n./dungeon\n./potions");
+T(2,"Count the entries in the current directory by piping `ls` into another command.",["ls | wc -l","ls -1 | wc -l"],"Pipe | into wc -l","4");
+T(2,"Print only the usernames from `/etc/passwd`. Fields are separated by colons and the username is field 1.",["cut -d: -f1 /etc/passwd","cut -f1 -d: /etc/passwd","awk -F: '{print $1}' /etc/passwd"],"cut -d sets the delimiter, -f picks the field.","root\nknight\nnobody","$ head -2 /etc/passwd\nroot:x:0:0:root:/root:/bin/bash\nknight:x:1000:1000::/home/knight:/bin/bash");
+T(2,"Print `tale.txt` with every `goblin` replaced by `gnome`.",["sed s/goblin/gnome/g tale.txt","sed -e s/goblin/gnome/g tale.txt","cat tale.txt | sed s/goblin/gnome/g"],"sed 's/old/new/g' file","The gnome stole the gnome king's crown.");
+T(2,"Show the differences between `spell_v1.txt` and `spell_v2.txt`.",["diff spell_v1.txt spell_v2.txt","diff -u spell_v1.txt spell_v2.txt"],"Four letters, short for difference.","3c3\n< fireball\n---\n> firestorm");
+T(2,"Save the output of `ls` into a file called `inventory.txt`.",["ls > inventory.txt"],"Redirect output into a file with >","");
+T(2,"Search `castle.log` for `error` and save the matching lines to `errors.txt`.",["grep error castle.log > errors.txt","cat castle.log | grep error > errors.txt"],"grep, then redirect with >","");
+T(2,"Show the 3 largest numbers in `gold.txt` (one number per line).",["sort -nr gold.txt | head -n 3","sort -n gold.txt | tail -n 3","cat gold.txt | sort -nr | head -n 3"],"Sort numerically in reverse, then pipe into head.","9000\n4200\n1337");
+T(2,"Print `a.txt` and then `b.txt` as one joined stream.",["cat a.txt b.txt"],"cat is short for concatenate.","");
+T(2,"Run `mkdir camp`, and only if it succeeds, run `cd camp`.",["mkdir camp && cd camp"],"Chain with && so the second runs only on success.","");
+T(2,"Read `bestiary.txt` one screen at a time so you can scroll.",["less bestiary.txt","more bestiary.txt","cat bestiary.txt | less","cat bestiary.txt | more"],"less is more.","");
+// Tier 3 - permissions, processes, archives, network, services
+T(3,"Make the script `spell.sh` executable.",["chmod +x spell.sh","chmod u+x spell.sh","chmod a+x spell.sh","chmod 755 spell.sh","chmod 744 spell.sh","chmod 700 spell.sh"],"chmod +x","");
+T(3,"Let only the owner read and write `vault.key`. Nobody else may do anything with it.",["chmod 600 vault.key","chmod u=rw,go= vault.key","chmod u=rw,g=,o= vault.key"],"Owner rw = 6, group and others = 0.","");
+T(3,"Give `deploy.sh` the permissions `rwxr-xr-x` using the numeric form.",["chmod 755 deploy.sh"],"r=4, w=2, x=1. Add them per group: owner, group, others.","");
+T(3,"Make the user `knight` the owner of `armory` and everything inside it.",["chown -R knight armory","chown -R knight:knight armory","chown --recursive knight armory","chown -R knight: armory"],"chown with -R for recursive.","");
+T(3,"Run the script `spell.sh` that sits in the current directory.",["./spell.sh","bash spell.sh","sh spell.sh"],"Prefix it with ./ so the shell looks here.","The spell crackles to life!");
+T(3,"List all running processes on the system, from every user.",["ps aux","ps -ef","ps -aux","ps ax","ps -e","ps -A","ps axu"],"ps aux, or ps -ef","USER    PID %CPU COMMAND\nroot      1  0.0 /sbin/init\nknight 4242  3.1 goblind");
+T(3,"Find the running processes named `nginx`.",["pgrep nginx","pgrep -l nginx","pgrep -a nginx","pidof nginx","ps aux | grep nginx","ps -ef | grep nginx"],"pgrep, or ps piped into grep.","1337\n1338");
+T(3,"Politely ask the process with PID `4242` to terminate.",["kill 4242","kill -15 4242","kill -TERM 4242","kill -SIGTERM 4242","kill -s TERM 4242"],"kill sends SIGTERM by default.","");
+T(3,"Force-kill the frozen process with PID `666`. It ignores polite requests.",["kill -9 666","kill -KILL 666","kill -SIGKILL 666","kill -s KILL 666"],"Signal 9 cannot be ignored.","");
+T(3,"End every process named `goblind` at once, by name.",["killall goblind","pkill goblind"],"killall, or pkill.","");
+T(3,"Open a live view of processes ranked by CPU and memory use.",["top","htop","btop"],"Three letters: whatever is on top.","");
+T(3,"Show free space on all mounted filesystems in human-readable units.",["df -h","df -H","df -hT"],"Disk free: df, plus -h","Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  930G  412G  518G  45% /");
+T(3,"Show the total size of the directory `treasury` in human-readable form.",["du -sh treasury","du -s -h treasury"],"Disk usage: du -s for a summary, -h for human units.","2.3G    treasury");
+T(3,"Show how much RAM is used and free, in readable units.",["free -h","free -m","free -g","free --human"],"free -h","       total   used   free\nMem:    31Gi  9.4Gi   18Gi");
+T(3,"Pack the directory `loot` into a gzip-compressed archive named `loot.tar.gz`.",["tar -czvf loot.tar.gz loot","tar -czf loot.tar.gz loot"],"tar: -c create, -z gzip, -f archive name (f goes last).","loot/\nloot/gem.txt");
+T(3,"Extract the archive `relic.tar.gz` into the current directory.",["tar -xzvf relic.tar.gz","tar -xzf relic.tar.gz","tar -xvf relic.tar.gz","tar -xf relic.tar.gz"],"tar -x extracts.","relic/\nrelic/amulet.txt");
+T(3,"List what is inside `relic.tar.gz` without extracting it.",["tar -tzf relic.tar.gz","tar -tf relic.tar.gz","tar -tvf relic.tar.gz","tar -tzvf relic.tar.gz"],"tar -t lists the contents.","relic/amulet.txt\nrelic/map.txt");
+T(3,"Show the IP addresses of your network interfaces.",["ip a","ip addr","ip address","ip addr show","ip a show","ip -br a","ip -br addr","ifconfig","hostname -I"],"ip a, the modern replacement for ifconfig.","2: enp6s0: <BROADCAST,UP>\n    inet 192.168.1.42/24 brd 192.168.1.255");
+T(3,"Check whether `oracle.realm` answers, sending exactly 4 pings.",["ping -c 4 oracle.realm"],"ping -c sets the count.","64 bytes from oracle.realm: icmp_seq=1 ttl=64 time=0.42 ms\n4 packets transmitted, 4 received, 0% packet loss");
+T(3,"List the TCP and UDP ports that are listening, with numeric addresses and the owning process.",["ss -tulpn","netstat -tulpn"],"ss: -t tcp, -u udp, -l listening, -p process, -n numeric.",'tcp  LISTEN  0.0.0.0:22   users:(("sshd",pid=812))');
+T(3,"Look up the IP address of `castle.realm` in DNS.",["dig castle.realm","dig +short castle.realm","dig A castle.realm","nslookup castle.realm","host castle.realm","getent hosts castle.realm"],"dig, nslookup or host.","castle.realm.   300  IN  A  10.0.0.7");
+T(3,"Connect over SSH to the server `gate.realm` as the user `knight`.",["ssh knight@gate.realm","ssh -l knight gate.realm"],"ssh user@host","Welcome to gate.realm. Last login: Tue Nov 24 22:10");
+T(3,"SSH to `gate.realm` as `knight`, on port `2222`.",["ssh -p 2222 knight@gate.realm","ssh knight@gate.realm -p 2222"],"ssh -p sets the port.","");
+T(3,"Copy `map.txt` to knight's home directory on `gate.realm` over SSH.",["scp map.txt knight@gate.realm:~","scp map.txt knight@gate.realm:","scp map.txt knight@gate.realm:/home/knight","rsync map.txt knight@gate.realm:~","rsync -av map.txt knight@gate.realm:~"],"scp FILE user@host:PATH","map.txt     100%  1204   1.2MB/s   00:00");
+T(3,"Download `https://oracle.realm/prophecy.txt` and save it as a file.",["wget https://oracle.realm/prophecy.txt","curl -O https://oracle.realm/prophecy.txt","curl -LO https://oracle.realm/prophecy.txt","curl -o prophecy.txt https://oracle.realm/prophecy.txt","curl https://oracle.realm/prophecy.txt > prophecy.txt"],"wget URL, or curl -O URL","'prophecy.txt' saved [512/512]");
+T(3,"Check the status of the `nginx` service under systemd.",["systemctl status nginx","systemctl status nginx.service","service nginx status"],"systemctl status ...","nginx.service - A high performance web server\n   Active: active (running)");
+T(3,"Restart the SSH service `sshd` with systemd.",["systemctl restart sshd","systemctl restart ssh","systemctl restart sshd.service","service sshd restart","service ssh restart"],"systemctl restart ...","");
+T(3,"Make the `nginx` service start automatically at boot.",["systemctl enable nginx","systemctl enable --now nginx","systemctl enable nginx.service"],"systemctl enable ...","Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service");
+T(3,"Show the systemd journal logs for the `sshd` service.",["journalctl -u sshd","journalctl -u ssh","journalctl -u sshd.service","journalctl -eu sshd","journalctl -xeu sshd"],"journalctl -u UNIT","Nov 25 09:41 gate sshd[812]: Accepted publickey for knight");
+T(3,"Refresh the package lists on a Debian or Ubuntu system.",["apt update","apt-get update"],"apt update (usually with sudo).","Reading package lists... Done");
+T(3,"Install the package `htop` on a Debian or Ubuntu system.",["apt install htop","apt-get install htop","apt install -y htop","apt-get install -y htop"],"apt install ...","Setting up htop (3.3.0-4) ...");
+T(3,"Install the package `htop` on an Arch-based system.",["pacman -S htop","pacman -Sy htop","pacman -Syu htop","paru -S htop","yay -S htop","pacman -S --needed htop"],"pacman -S ...","installing htop...");
+T(3,"Show how long the system has been running.",["uptime","uptime -p"],"up + time","09:55:02 up 3 days,  2:14,  1 user");
+T(3,"Print the version of the running Linux kernel.",["uname -r","uname -a"],"uname -r","6.18.4-1");
+T(3,"Print the value of the `PATH` environment variable.",["echo $PATH","printenv PATH"],"Variables are read with a $ in front.","/usr/local/bin:/usr/bin:/bin");
+T(3,"Create a symbolic link named `latest` that points to `release-3`.",["ln -s release-3 latest","ln -sf release-3 latest","ln -sfn release-3 latest"],"ln -s TARGET LINKNAME","");
+T(3,"Show the kernel routing table.",["ip route","ip r","ip route show","route -n","netstat -rn"],"ip route","default via 192.168.1.1 dev enp6s0\n192.168.1.0/24 dev enp6s0 proto kernel");
+T(3,"Open a root shell with sudo.",["sudo -i","sudo su","sudo su -","sudo -s","su -","su"],"sudo -i","root@realm:~#");
+// Boss riddles
+T('b1',"Create the directory `vault`, then move every `.txt` file here into it, in a single line.",["mkdir vault && mv *.txt vault","mkdir vault; mv *.txt vault","mkdir -p vault && mv *.txt vault","mkdir -p vault; mv *.txt vault"],"mkdir ... && mv *.txt ...","");
+T('b1',"Copy every file ending in `.rune` into the directory `spells`.",["cp *.rune spells"],"The * wildcard matches any name.","");
+T('b1',"List the files in long format, newest first.",["ls -lt","ls -lat","ls -lht"],"ls -l plus -t to sort by time.","-rw-r--r-- 1 knight knight 88 Nov 25 09:54 victory.txt");
+T('b1',"Delete every file ending in `.tmp` in the current directory.",["rm *.tmp","rm -f *.tmp"],"rm with a * wildcard.","");
+T('b1',"From anywhere, list everything in your home directory, hidden files included, in long format.",["ls -la ~","ls -la $HOME","ls -lA ~","ls -la /home/knight"],"ls -la ~","");
+T('b1',"Climb two directory levels up in one command.",["cd ../.."],"Chain the dots: ../..","");
+T('b2',"Show the 5 most common lines in `kills.txt` with their counts, most common first.",["sort kills.txt | uniq -c | sort -nr | head -n 5","cat kills.txt | sort | uniq -c | sort -nr | head -n 5"],"sort | uniq -c | sort -nr | head -5","   9 slime\n   4 bat\n   2 goblin");
+T('b2',"Count the lines in `access.log` that contain `404`.",["grep -c 404 access.log","grep 404 access.log | wc -l","cat access.log | grep 404 | wc -l"],"grep -c","17");
+T('b2',"Print the usernames from `/etc/passwd` in alphabetical order.",["cut -d: -f1 /etc/passwd | sort","cut -f1 -d: /etc/passwd | sort","awk -F: '{print $1}' /etc/passwd | sort","sort /etc/passwd | cut -d: -f1"],"cut -d: -f1 ... | sort","knight\nnobody\nroot");
+T('b2',"Count every `.log` file under `/var/log`.",["find /var/log -name *.log | wc -l","find /var/log -type f -name *.log | wc -l"],"find ... | wc -l","12");
+T('b2',"Show the lines in `castle.log` containing `error` in any case, with line numbers.",["grep -in error castle.log"],"grep -i and -n together.","14:ERROR gate jammed\n31:error: moat overflow");
+T('b2',"Show the last 20 lines of `battle.log` that contain `critical`.",["grep critical battle.log | tail -n 20","cat battle.log | grep critical | tail -n 20"],"grep first, then pipe into tail.","");
+T('b3',"Force-kill every process named `wyrmd` in one command.",["pkill -9 wyrmd","killall -9 wyrmd","kill -9 $(pgrep wyrmd)","kill -9 $(pidof wyrmd)","pkill -KILL wyrmd","killall -KILL wyrmd"],"pkill -9 NAME, or killall -9 NAME","");
+T('b3',"Make every `.sh` file in the current directory executable.",["chmod +x *.sh","chmod u+x *.sh","chmod a+x *.sh","chmod 755 *.sh"],"chmod +x with a wildcard.","");
+T('b3',"Show the 5 biggest items in the current directory by disk usage, largest first.",["du -sh * | sort -rh | head -n 5","du -s * | sort -nr | head -n 5"],"du -sh * | sort -rh | head -5","2.3G  treasury\n800M  relics");
+T('b3',"Show only the listening TCP ports, with numeric addresses.",["ss -tln","ss -tlnp","netstat -tln","netstat -tlnp"],"ss with -t (tcp), -l (listening), -n (numeric).","LISTEN 0.0.0.0:22\nLISTEN 0.0.0.0:443");
+T('b3',"Back up `/etc` into a gzip-compressed archive named `etc-backup.tar.gz`.",["tar -czvf etc-backup.tar.gz /etc","tar -czf etc-backup.tar.gz /etc"],"tar -czf ARCHIVE SOURCE","");
+T('b3',"Follow the live journal of the `nginx` service as new lines arrive.",["journalctl -fu nginx","journalctl -u nginx -f","journalctl -fu nginx.service"],"journalctl -u UNIT, plus -f to follow.","");
+T('b3',"Find files larger than 100 MB under `/var`.",["find /var -size +100M","find /var -type f -size +100M"],"find PATH -size +100M","/var/lib/wyrm/hoard.img");
+T('b3',"Give the group write permission on `shared.txt`, changing nothing else.",["chmod g+w shared.txt"],"chmod WHO+WHAT, where g means group.","");
+TASKS.forEach(t=>{t.ca=t.a.map(canon);});
+
+const KNOWN=new Set(['ls','cd','pwd','mkdir','touch','cp','mv','rm','rmdir','cat','less','more','echo','printf','head','tail','grep','egrep','wc','sort','uniq','find','cut','sed','awk','diff','chmod','chown','chgrp','ps','pgrep','pidof','kill','pkill','killall','top','htop','btop','df','du','free','tar','gzip','gunzip','zip','unzip','ip','ifconfig','ping','ss','netstat','dig','nslookup','host','ssh','scp','rsync','curl','wget','systemctl','service','journalctl','apt','apt-get','dnf','yum','pacman','paru','yay','uname','uptime','ln','which','whereis','type','command','whoami','id','history','sudo','su','man','info','date','clear','nano','vim','vi','printenv','env','export','hostname','getent','lsblk','mount','umount','file','stat','tee','xargs','./script','bash','sh','zsh','exit','route','traceroute','nc','id']);
+TASKS.forEach(t=>t.a.forEach(a=>cmdNames(a).forEach(n=>KNOWN.add(n))));
+
+const MAN={
+ls:"ls [-a all] [-l long] [-h human sizes] [-t newest first] [PATH] - list directory contents",
+cd:"cd [DIR] - change directory. `cd ..` goes up, `cd` or `cd ~` goes home",
+pwd:"pwd - print the working (current) directory",
+mkdir:"mkdir [-p make parents] DIR - make directories",
+touch:"touch FILE - create an empty file or update its timestamp",
+cp:"cp [-r recursive] SRC DEST - copy files and directories",
+mv:"mv SRC DEST - move or rename",
+rm:"rm [-r recursive] [-f force] FILE - remove files (there is no trash can)",
+rmdir:"rmdir DIR - remove an empty directory",
+cat:"cat FILE... - print and concatenate files",
+less:"less FILE - scroll through a file, q to quit",
+more:"more FILE - page through a file (less is more)",
+echo:"echo TEXT - print text. `>` writes it to a file, `>>` appends",
+head:"head [-n N] FILE - first N lines (default 10)",
+tail:"tail [-n N] [-f follow] FILE - last N lines, or follow live",
+grep:"grep [-i ignore case] [-v invert] [-n line numbers] [-c count] [-r recursive] PATTERN FILE",
+wc:"wc [-l lines] [-w words] [-c bytes] FILE - count",
+sort:"sort [-n numeric] [-r reverse] [-u unique] [-h human sizes] FILE",
+uniq:"uniq [-c count] - collapse adjacent duplicate lines, so sort first",
+find:"find PATH [-name PATTERN] [-type f|d] [-size +100M] - search for files",
+cut:"cut -d DELIM -f FIELD FILE - pick columns",
+sed:"sed 's/old/new/g' FILE - stream editor: search and replace",
+awk:"awk -F: '{print $1}' FILE - split lines into fields and print them",
+diff:"diff [-u unified] A B - compare files line by line",
+chmod:"chmod MODE FILE - permissions. +x, u+w, g+w, 755 (rwx=7, r-x=5), 600 (rw-)",
+chown:"chown [-R] USER[:GROUP] FILE - change owner",
+ps:"ps aux | ps -ef - snapshot of running processes",
+pgrep:"pgrep [-l] NAME - find process IDs by name",
+kill:"kill [-15 TERM | -9 KILL] PID - send a signal (default TERM)",
+pkill:"pkill [-9] NAME - signal processes by name",
+killall:"killall [-9] NAME - kill processes by name",
+top:"top - live process monitor (htop is the friendlier cousin)",
+df:"df [-h] - free disk space per filesystem",
+du:"du [-s summary] [-h human] PATH - disk usage",
+free:"free [-h] - memory usage",
+tar:"tar -c create | -x extract | -t list, -z gzip, -v verbose, -f ARCHIVE (f goes last)",
+ip:"ip a - addresses | ip route - routing table | ip link - interfaces",
+ping:"ping [-c COUNT] HOST - test reachability",
+ss:"ss -t tcp -u udp -l listening -p process -n numeric - sockets (successor of netstat)",
+dig:"dig [+short] NAME [A|MX|TXT] - DNS lookup",
+ssh:"ssh [-p PORT] USER@HOST - secure remote shell",
+scp:"scp FILE USER@HOST:PATH - copy files over SSH",
+curl:"curl [-O keep name] [-o NAME] URL - transfer data from URLs",
+wget:"wget URL - download a file",
+systemctl:"systemctl status|start|stop|restart|enable|disable UNIT - control systemd services",
+journalctl:"journalctl [-u UNIT] [-f follow] [-e jump to end] - read the systemd journal",
+apt:"apt update | apt install PKG - Debian/Ubuntu package manager",
+pacman:"pacman -S PKG install | -Syu upgrade all | -R remove - Arch package manager",
+uname:"uname [-r kernel release] [-a all] - system information",
+uptime:"uptime - how long the system has been running",
+ln:"ln -s TARGET LINKNAME - create a symbolic link",
+which:"which CMD - show the path of a command",
+whoami:"whoami - print your username",
+history:"history - list previous commands",
+sudo:"sudo CMD - run a command as root. sudo -i opens a root shell",
+man:"man CMD - read the manual. In this realm, a pocket-sized one",
+date:"date - print the date and time",
+};
+
+/* ---------- equipment ---------- */
+const SWORDS=[{n:'Rusty Blade',atk:3,c:'#9c7a58'},{n:'Iron Sword',atk:5,c:'#b9c1cd'},{n:'Steel Sword',atk:8,c:'#eef3fa'},{n:'Runeblade',atk:12,c:'#86dccb'},{n:'Kernel Edge',atk:17,c:'#ffcf5a'}];
+const ARMORS=[{n:'Cloth Tunic',def:0,c:'#7d6c56'},{n:'Leather Jerkin',def:2,c:'#9b5f35'},{n:'Chainmail',def:4,c:'#9aa3b6'},{n:'Rune Plate',def:7,c:'#5b7ed8'}];
+
+/* ---------- sprites ---------- */
+const SPR={
+ knight:{rows:[
+  "....hhhh.....",
+  "...hhhhhh...s",
+  "...hvvvvh...s",
+  "...hhhhhh...s",
+  "..p..hh.....s",
+  ".pppaaaaa...s",
+  ".pPpaaaaaa..s",
+  ".pppaagaaaccc",
+  ".ppp.aaaa..k.",
+  ".....aaaa....",
+  ".....l..l....",
+  "....ll..ll...",
+  "....ff..ff..."],
+  pal:{h:'#c9cfdc',v:'#1b1e2b',p:'#6b4a2a',P:'#f2b544',a:'#7d6c56',g:'#f2b544',s:'#9c7a58',c:'#f2b544',k:'#5a3a22',l:'#55596e',f:'#3a2a20'}},
+ slime:{rows:[
+  "............",
+  "............",
+  ".....oo.....",
+  "....oggo....",
+  "...oggggo...",
+  "..oggggggo..",
+  "..ogwkgwkgo.",
+  ".oggggggggo.",
+  ".ogggddgggo.",
+  ".oggggggggo.",
+  "..oooooooo.."],
+  pal:{o:'#2e5a2a',g:'#78c25a',w:'#ffffff',k:'#10200e',d:'#2e5a2a'}},
+ bat:{rows:[
+  "............",
+  ".w........w.",
+  ".ww..bb..ww.",
+  ".www.bb.www.",
+  ".wwwbbbbwww.",
+  "..wwbrbrww..",
+  "...wbbbbw...",
+  "....bmmb....",
+  ".....bb....."],
+  pal:{w:'#5b4a8a',b:'#3b2f5e',r:'#ff5a5a',m:'#efe4c6'}},
+ goblin:{rows:[
+  "....gggg.....",
+  ".e.gggggg.e..",
+  ".eegyggyggee.",
+  "...gggggg....",
+  "...gmmmmg....",
+  "....gggg.....",
+  "..ttttttt..x.",
+  ".gtttttttg.x.",
+  ".g.ttbttt.gx.",
+  "...tt..tt..x.",
+  "...gg..gg....",
+  "..oo....oo..."],
+  pal:{g:'#6fa04b',e:'#6fa04b',y:'#ffd25a',m:'#2a1a10',t:'#7a5230',b:'#f2b544',x:'#8a6a4a',o:'#3a2a20'}},
+ wolf:{rows:[
+  "..ee............",
+  "..eee...........",
+  ".wwwww..........",
+  "wwkwwww.........",
+  "wwwwwwwwwwwwww.t",
+  "nwwwwwwwwwwwwwtt",
+  ".mmwwwwwwwwwww.t",
+  "....wwwwwwwwww..",
+  "....ww.ww.ww.ww.",
+  "....ww.ww.ww.ww.",
+  "....dd.dd.dd.dd."],
+  pal:{w:'#8a8fa3',e:'#5f6478',k:'#ff5a5a',n:'#10121a',m:'#efe4c6',t:'#8a8fa3',d:'#3f4354'}},
+ skeleton:{rows:[
+  "....bbbb....",
+  "...bbbbbb...",
+  "...bkbbkb...",
+  "...bbbbbb...",
+  "....btbt....",
+  ".....bb.....",
+  "..bbbbbbbb..",
+  ".b.b.bb.b.b.",
+  ".b.bbbbbb.b.",
+  "...b.bb.b...",
+  ".....bb.....",
+  "....b..b....",
+  "....b..b....",
+  "...bb..bb..."],
+  pal:{b:'#e6e0cc',k:'#86dccb',t:'#2a2a2a'}},
+ spider:{rows:[
+  "............",
+  ".l........l.",
+  "..l.bbbb.l..",
+  "...lbbbbl...",
+  ".llbbbbbbll.",
+  "l..brbrbb..l",
+  "..lbbbbbbl..",
+  ".l.bbbbbb.l.",
+  "l...bbbb...l",
+  "....m..m...."],
+  pal:{b:'#4a2f6a',l:'#2c1c40',r:'#ff5a5a',m:'#efe4c6'}},
+ ghost:{rows:[
+  "....wwww....",
+  "...wwwwww...",
+  "..wwwwwwww..",
+  "..wkkwwkkw..",
+  "..wkkwwkkw..",
+  "..wwwwwwww..",
+  "..wwwmmwww..",
+  "..wwwwwwww..",
+  ".wwwwwwwwww.",
+  ".wwwwwwwwww.",
+  ".ww.ww.ww.w.",
+  ".w..w..w..w."],
+  pal:{w:'#c8d0ec',k:'#1b1e2b',m:'#1b1e2b'}},
+ daemon:{rows:[
+  ".r........r..",
+  ".rr......rr..",
+  "..rddddddr...",
+  "...dyddyd....",
+  "...dddddd....",
+  "...dmmmmd....",
+  "....dddd...f.",
+  "..dddddddd.f.",
+  ".ddddddddddff",
+  ".d.dddddd..f.",
+  "...dd..dd..f.",
+  "...dd..dd....",
+  "..kk....kk..."],
+  pal:{r:'#efe4c6',d:'#c0392b',y:'#ffd25a',m:'#2a0a0a',f:'#8a8fa3',k:'#2a1a10'}},
+ dragon:{rows:[
+  ".....h..h.......",
+  "....dddddd......",
+  "...ddyddddd.....",
+  "..ddddddddd...ww",
+  ".nddddmm.dd..www",
+  "..mmmm...ddwwwww",
+  ".........dddwwww",
+  "........dddddww.",
+  ".......dddbbddd.",
+  "......ddddbbdddd",
+  "......ddd.bb..dd",
+  ".....dd.dd.dd..t",
+  ".....kk.kk.kk.tt"],
+  pal:{h:'#efe4c6',d:'#b8322b',y:'#ffd25a',n:'#10121a',m:'#efe4c6',w:'#7a1f1a',b:'#f2b544',t:'#b8322b',k:'#2a1a10'}},
+ chest:{rows:[
+  "............",
+  "..oooooooo..",
+  ".owwwwwwwwo.",
+  ".owwwwwwwwo.",
+  ".oggggggggo.",
+  ".owwwggwwwo.",
+  ".owwwkkwwwo.",
+  ".owwwwwwwwo.",
+  ".oooooooooo."],
+  pal:{o:'#3a2412',w:'#8a5a2b',g:'#f2b544',k:'#10121a'}},
+ gate:{rows:[
+  "ss.ss..ss.ss",
+  "ssssssssssss",
+  "ssskssssksss",
+  "ssssddddssss",
+  "sssddddddsss",
+  "ssdgdgdgdgss",
+  "ssdgdgdgdgss",
+  "ssdgdgdgdgss",
+  "ssdgdgdgdgss",
+  "ssssssssssss"],
+  pal:{s:'#6c7390',k:'#f2b544',d:'#10121a',g:'#9aa3b6'}},
+};
+/* ---------- monsters ---------- */
+const MONS={
+ slime:{n:'Syntax Slime',spr:'slime',hp:10,atk:4,tier:1},
+ bat:{n:'Typo Bat',spr:'bat',hp:9,atk:5,tier:1},
+ goblin:{n:'Path Goblin',spr:'goblin',hp:13,atk:5,tier:1},
+ wolf:{n:'Grep Wolf',spr:'wolf',hp:26,atk:8,tier:2},
+ skeleton:{n:'Stdout Skeleton',spr:'skeleton',hp:24,atk:9,tier:2},
+ spider:{n:'Pipe Spider',spr:'spider',hp:28,atk:8,tier:2},
+ wraith:{n:'Permission Wraith',spr:'ghost',hp:42,atk:12,tier:3},
+ daemon:{n:'Rogue Daemon',spr:'daemon',hp:46,atk:13,tier:3},
+ hound:{n:'Firewall Hound',spr:'wolf',pal:{w:'#a8463a',e:'#7a2e26',t:'#a8463a',k:'#ffd25a',d:'#4a1c18'},hp:48,atk:12,tier:3},
+ sentry:{n:'Inode Sentry',spr:'goblin',pal:{t:'#6c7690',x:'#c9cfdc',g:'#5d8a3e',e:'#5d8a3e'},hp:16,atk:6,tier:1},
+ clerk:{n:'Bone Clerk',spr:'skeleton',pal:{k:'#f2b544'},hp:17,atk:6,tier:1},
+ inode:{n:'Orphan Inode Knight',spr:'knight',flip:true,pal:{a:'#3d2f5c',h:'#55486e',s:'#b44fd6',p:'#2a2040',v:'#e05cff',P:'#b44fd6',g:'#b44fd6',c:'#b44fd6'},hp:34,atk:7,tier:'b1',boss:true},
+ streamwolf:{n:'Stream Wolf',spr:'wolf',pal:{w:'#4f78b8',e:'#34558a',t:'#4f78b8',k:'#86dccb'},hp:30,atk:9,tier:2},
+ zombie:{n:'Zombie Process',spr:'skeleton',pal:{b:'#8fb36a',k:'#ff5a5a'},hp:30,atk:10,tier:2},
+ hydra:{n:'The Stderr Hydra',spr:'dragon',pal:{d:'#3e8a5a',t:'#3e8a5a',w:'#2c5f40',b:'#a6d48a',y:'#ff5a5a'},hp:66,atk:12,tier:'b2',boss:true},
+ warden:{n:'Daemon Warden',spr:'daemon',pal:{d:'#6a3fa0'},hp:52,atk:14,tier:3},
+ rootwraith:{n:'Root Wraith',spr:'ghost',pal:{w:'#e2a0a0',k:'#7a0f1a',m:'#7a0f1a'},hp:52,atk:14,tier:3},
+ wyrm:{n:'Segfault, the Kernel Wyrm',spr:'dragon',hp:130,atk:17,tier:'b3',boss:true},
+};
+const REGION_MONS={1:['slime','bat','goblin'],2:['wolf','skeleton','spider'],3:['wraith','daemon','hound']};
+const REG={1:{n:'The Filefields',slug:'filefields'},2:{n:'Pipewood',slug:'pipewood'},3:{n:'Ashen Root',slug:'ashenroot'}};
+
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=matchMedia('(pointer:fine)').matches;
+const LV={slime:3,bat:4,goblin:5,wolf:9,skeleton:9,spider:10,wraith:16,daemon:17,hound:17,sentry:6,clerk:6,inode:8,streamwolf:11,zombie:11,hydra:14,warden:18,rootwraith:18,wyrm:24};
+for(const k in LV)MONS[k].lv=LV[k];
+
+/* ---------- lands ---------- */
+const LANDS={
+ 1:{n:'The Filefields',slug:'filefields',
+  map:["TTTTTTTWWWWWWTTTTNNT","T,,,,TTWWWWWWTT..==T","T,,,,,.WWGGWW....=.T","T,,,,....==.....,=.T","T.,,.....==....,,=.T",
+       "T..C.....==......=.T","T~~~.....=========.T","T~~~~....==,,,,,...T","T~~~~....==,,,,,.S.T","TT~~.f...==,,,,,...T",
+       "T,,,,.HHH==....oo..T","T,,,,.HDH==.....,,,T","T,,,f..====.f...,C,T","T........==S.......T","TTTTTTTTTTTTTTTTTTTT"],
+  pal:{g:'#7cbf5a',g2:'#68a94a',tg:'#4f9a3c',tgd:'#336e28',path:'#e0c98f',path2:'#c9ae72',w:'#4a8fd8',w2:'#a6d4f5',leaf:'#3f8f3a',leaf2:'#62b44e',leafd:'#2c6a2a',trunk:'#6b4a2a',roof:'#d0453c',roofd:'#9a2f2a',door:'#6b4a2a',stone:'#9a9fb3',stone2:'#73788e',bars:'#c9cfdc'},
+  mons:['slime','bat','goblin'],
+  castle:{n:'Keep of /home',guards:['sentry','clerk'],boss:'inode',reward:2},
+  chests:{'3,5':{sword:1},'17,12':{armor:1,potions:1}},
+  signs:{'11,13':"BASHTON VILLAGE\nTall grass hides monsters. Every action is a riddle: answer it with a real Linux command in the Spell Terminal.",
+         '17,8':"North: the Keep of /home. Conquer it to break the seal on the road to Pipewood.\nTip: ls -a also shows hidden files."},
+  inn:{n:'Hearth Inn',kind:'inn',door:[7,11]},
+  start:[9,13],fromNorth:[17,1]},
+ 2:{n:'Pipewood',slug:'pipewood',
+  map:["TTNNTTTTWWWWWWTTTTTT","T.==TT,,WWWWWWTT,,,T","T.=.,,,,WWGGWW,,,,.T","T.=...,,..==..,,...T","T.==========.....C.T",
+       "T~~~~~~~~~bb~~~~~~~T","T,,,,..f..==..,,,,.T","T,,,,.....==..,,,,.T","To,,..HHH.==..,,,o.T","T.,,..HDH.==...S...T",
+       "T......=====.......T","T,,C,,....==..,,,,,T","T,,,,,....==..,,,,,T","T.f.......==.....f.T","TTTTTTTTTTPPTTTTTTTT"],
+  pal:{g:'#5aa784',g2:'#4a9172',tg:'#2f7a5c',tgd:'#1d5240',path:'#c9b48a',path2:'#ad9668',w:'#3a6fc0',w2:'#8ab8ee',leaf:'#2a6e5a',leaf2:'#3f8f74',leafd:'#1d4f40',trunk:'#4a3422',roof:'#3f9a94',roofd:'#2a6e6a',door:'#3a2a1e',stone:'#8a8fb8',stone2:'#646a9a',bars:'#c9cfdc'},
+  mons:['wolf','skeleton','spider'],
+  castle:{n:'Citadel of Streams',guards:['streamwolf','zombie'],boss:'hydra',reward:3},
+  chests:{'17,4':{armor:2,potions:1},'3,11':{potions:2}},
+  signs:{'15,9':"CAT'S CROSSING SHRINE\nRest here to heal and refill a potion.\nTip: a pipe | sends one command's output into the next."},
+  inn:{n:"Cat's Crossing Shrine",kind:'shrine',door:[7,9]},
+  start:[10,13],fromSouth:[10,13],fromNorth:[2,1]},
+ 3:{n:'Ashen Root',slug:'ashenroot',
+  map:["TTTTTTTWWWWWWTTTTTTT","T,,,,TTWWWWWWTT,,,,T","T,,,,..WWGGWW..,,,,T","T,,....,.==.,....,,T","T..C.....==.....o..T",
+       "To.......==~~~~....T","T~~~~....==~~~~.C..T","T~~~~....==.,,,,...T","T,,,.HHH.==.,,,,.S.T","T,,,.HDH.==.,,,,...T",
+       "T.....=====........T","T.==,,....==..,,,,.T","T.==,,....==..,,,,.T","T.==......==.......T","TTPPTTTTTTTTTTTTTTTT"],
+  pal:{g:'#7a6460',g2:'#68524e',tg:'#5a4440',tgd:'#3a2a28',path:'#a68e74',path2:'#8a7458',w:'#e0562a',w2:'#ffb347',leaf:'#3a2a2a',leaf2:'#5a4040',leafd:'#2a1c1c',trunk:'#2e211c',roof:'#6a3fa0',roofd:'#4a2a78',door:'#2a1a14',stone:'#6c6078',stone2:'#4c4258',bars:'#ff8a4a'},
+  dead:true,lava:true,
+  mons:['wraith','daemon','hound'],
+  castle:{n:'Fortress of Root',guards:['warden','rootwraith'],boss:'wyrm',reward:'win'},
+  chests:{'3,4':{sword:4},'16,6':{armor:3,potions:2}},
+  signs:{'17,8':"THE FORTRESS OF ROOT\nSegfault, the Kernel Wyrm, waits at the top.\nTip: kill sends TERM by default; kill -9 cannot be ignored."},
+  inn:{n:'Last Shrine',kind:'shrine',door:[6,9]},
+  start:[2,13],fromSouth:[2,13]},
+};
+const L=()=>LANDS[S.land];
+
+/* ---------- state ---------- */
+const KEY='shellknight.quest.v1',SKEY='shellknight.sound';
+const fresh=()=>({hp:30,maxHp:30,lvl:1,xp:0,sword:0,armor:0,potions:2,land:1,x:9,y:13,dir:'up',opened:{},conquered:{},spells:{},won:false,started:false,
+  stats:{ok:0,bad:0,hints:0,deaths:0,kills:0}});
+let S=fresh();
+const SW=()=>SWORDS[S.sword],AR=()=>ARMORS[S.armor],need=()=>S.lvl*25;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const raw=localStorage.getItem(KEY);if(!raw)return false;const d=JSON.parse(raw);S=Object.assign(fresh(),d);S.stats=Object.assign(fresh().stats,d.stats||{});return true;}catch(e){return false;}}
+const hasSave=()=>S.started;
+
+/* ---------- sound ---------- */
+let AC=null,SFXG=null;
+const SETKEY='shellknight.settings';
+const SET={track:'bright',music:.55,sfx:.8};
+try{const o=JSON.parse(localStorage.getItem(SETKEY)||'null');if(o&&typeof o==='object'){if(['bright','dark','off'].includes(o.track))SET.track=o.track;['music','sfx'].forEach(k=>{if(typeof o[k]==='number')SET[k]=Math.max(0,Math.min(1,o[k]));});}
+  else if(localStorage.getItem(SKEY)==='off')SET.sfx=0;}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(e){}};
+function actx(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
+  if(AC&&!SFXG){SFXG=AC.createGain();SFXG.gain.value=SET.sfx;SFXG.connect(AC.destination);}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f,d,type='square',vol=.04,when=0,to){
+  const a=actx();if(!a)return;const t0=a.currentTime+when;
+  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t0+d);
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.connect(g).connect(SFXG);o.start(t0);o.stop(t0+d+.03);
+}
+function noise(d,vol=.06,when=0){
+  const a=actx();if(!a)return;const n=Math.floor(a.sampleRate*d);const buf=a.createBuffer(1,n,a.sampleRate);const ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g).connect(SFXG);s.start(a.currentTime+when);
+}
+const SFX={
+  text:()=>tone(1046,.025,'square',.012),
+  blip:()=>tone(784,.05,'square',.03),
+  select:()=>{tone(880,.04,'square',.03);tone(1318,.06,'square',.03,.04);},
+  bump:()=>tone(98,.07,'square',.035),
+  hit:()=>{noise(.18,.09);tone(220,.12,'square',.04,0,80);},
+  hurt:()=>{noise(.22,.08);tone(160,.2,'sawtooth',.035,0,60);},
+  heal:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.08)),
+  level:()=>[523,659,784,659,784,1046].forEach((f,i)=>tone(f,.12,'square',.035,i*.09)),
+  encounter:()=>[880,830,784,740,698,659,622,587].forEach((f,i)=>tone(f,.07,'square',.035,i*.05)),
+  open:()=>[659,784,988,1318].forEach((f,i)=>tone(f,.16,'triangle',.06,i*.1)),
+  riddle:()=>{tone(587,.08,'triangle',.05);tone(880,.12,'triangle',.05,.08);},
+  wrong:()=>{tone(196,.12,'square',.04);tone(147,.18,'square',.04,.1);},
+  faint:()=>tone(440,.6,'square',.04,0,60),
+  run:()=>[392,523,659].forEach((f,i)=>tone(f,.07,'square',.03,i*.05)),
+  win:()=>[523,523,523,659,587,523,784].forEach((f,i)=>tone(f,.14,'square',.035,i*.12)),
+};
+const sfx=n=>{if(SET.sfx>0&&SFX[n])try{SFX[n]();}catch(e){}};
+
+/* ---------- sprites ---------- */
+function blit(c,rows,pal,ox,oy,flip,outline){
+  const w=Math.max(...rows.map(r=>r.length));
+  const get=(x,y)=>{const r=rows[y];if(!r)return null;const ch=r[flip?w-1-x:x];return ch&&ch!=='.'&&pal[ch]?pal[ch]:null;};
+  if(outline){c.fillStyle=outline;for(let y=0;y<rows.length;y++)for(let x=0;x<w;x++)if(get(x,y)){c.fillRect(ox+x-1,oy+y,1,1);c.fillRect(ox+x+1,oy+y,1,1);c.fillRect(ox+x,oy+y-1,1,1);c.fillRect(ox+x,oy+y+1,1,1);}}
+  for(let y=0;y<rows.length;y++)for(let x=0;x<w;x++){const col=get(x,y);if(col){c.fillStyle=col;c.fillRect(ox+x,oy+y,1,1);}}
+}
+function drawSprite(cv,name,pal,unit,flip){
+  const s=SPR[name];if(!s||!cv)return;const rows=s.rows;const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+  cv.width=w+2;cv.height=h+2;const c=cv.getContext('2d');c.clearRect(0,0,w+2,h+2);
+  blit(c,rows,Object.assign({},s.pal,pal||{}),1,1,!!flip,'#14121f');
+  if(unit){cv.style.width=`calc(${w+2} * ${unit})`;cv.style.height=`calc(${h+2} * ${unit})`;}
+}
+const knightPal=()=>battlePal();
+const BODY={
+ down:["....hhhh....","...hhhhhh...","..hhhhhhhh..","..hvvvvvvh..","..hhhhhhhh..","...hhhhhh...",".paaaaaaaak.",".paagaagaak.",".paaaaaaaak.","..aaaaaaaa..","...aa..aa..."],
+ up:["....hhhh....","...hhhhhh...","..hhhhhhhh..","..hhhhhhhh..","..hhhhhhhh..","...hhhhhh...",".kaaaaaaaap.",".kaaaaaaaap.",".kaaaaaaaap.","..aaaaaaaa..","...aa..aa..."],
+ side:["....hhhh....","...hhhhhh...","...hhhhvvh..","...hhhhhhh..","...hhhhhh...","....hhhh....","..pppaaa..k.","..pPpaaaakk.","..pppaga..k.","....aaaa....","....aa.aa..."],
+};
+const LEGS={
+ front:[["...ll..ll...","...ll..ll...","...ff..ff..."],["...ll..ll...","...ff..ll...",".......ff..."],["...ll..ll...","...ll..ff...","...ff......."]],
+ side:[["....ll.ll...","....ll.ll...","....ff.ff..."],["...ll...ll..","...ll...ll..","...ff...ff.."],["....ll.ll...","....llll....","....ffff...."]],
+};
+function owRows(dir,frame){
+  const b=dir==='down'?BODY.down:dir==='up'?BODY.up:BODY.side;
+  return [CREST_OW[dir==='down'||dir==='up'?dir:'side']].concat(b,(dir==='left'||dir==='right'?LEGS.side:LEGS.front)[frame]);
+}
+const OWPAL=()=>owPal();
+
+/* ---------- overworld rendering ---------- */
+const W=$('#world'),wc=W.getContext('2d');wc.imageSmoothingEnabled=false;
+function px(x,y,w,h,c){wc.fillStyle=c;wc.fillRect(x,y,w,h);}
+function tileAt(x,y){const m=L().map;if(y<0||y>=m.length||x<0||x>=20)return 'T';return m[y][x];}
+const SOLID=new Set(['T','o','~','C','S','H','D','W','G']);
+const exitOpen=()=>!!S.conquered[S.land];
+function drawTile(tx,ty,ch,t,Ld){
+  const x=tx*16,y=ty*16,P=Ld.pal,h=(tx*7+ty*13)%5;
+  const ground=()=>{px(x,y,16,16,P.g);px(x+2+h,y+3,1,1,P.g2);px(x+11-h,y+10,1,1,P.g2);px(x+6,y+(h*3)%13+1,1,1,P.g2);};
+  switch(ch){
+    case '.':ground();break;
+    case 'f':ground();[[3,4],[10,9],[6,12]].forEach(([a,b],i)=>{px(x+a,y+b,2,2,i%2?'#f6e05a':'#f27aa8');px(x+a,y+b+2,1,1,P.g2);});break;
+    case ',':{px(x,y,16,16,P.tg);const s=(Math.floor(t/450)+tx+ty)%2;
+      for(let i=0;i<4;i++){const bx=x+1+i*4,by=y+(i%2?9:3);px(bx+s,by,1,4,P.tgd);px(bx+2,by,1,4,P.tgd);px(bx+1,by+3,1,1,P.tgd);px(bx+1+s,by-1,1,1,P.g2);}break;}
+    case '=':case 'N':case 'P':
+      px(x,y,16,16,P.path);px(x+3+h,y+5,2,1,P.path2);px(x+10-h,y+11,2,1,P.path2);
+      if(ch==='N'&&!exitOpen()){const f=Math.floor(t/120);px(x,y,16,16,'rgba(160,100,255,.3)');for(let i=0;i<5;i++)px(x+((i*5+f)%14),y+((i*7+f*3)%14),2,2,i%2?'#d9b8ff':'#a070ff');}
+      break;
+    case '~':{px(x,y,16,16,P.w);const o=Math.floor(t/300)%4;px(x+((o*4+tx*3)%12),y+4,4,1,P.w2);px(x+((o*4+8+tx)%12),y+10,4,1,P.w2);
+      if(Ld.lava&&(tx+ty+o)%5===0)px(x+7,y+7,2,2,'#ffe27a');break;}
+    case 'b':px(x,y,16,16,P.w);px(x,y+1,16,14,'#8a5a2b');for(let i=0;i<4;i++)px(x,y+1+i*4,16,1,'#5a3a1e');break;
+    case 'T':ground();
+      if(Ld.dead){px(x+5,y+15,6,1,'rgba(0,0,0,.25)');px(x+7,y+4,2,11,P.trunk);px(x+3,y+5,4,1,P.trunk);px(x+3,y+3,1,2,P.trunk);px(x+9,y+7,4,1,P.trunk);px(x+12,y+5,1,2,P.trunk);}
+      else{px(x+6,y+11,4,5,P.trunk);px(x+2,y+1,12,10,P.leaf);px(x+1,y+3,14,6,P.leaf);px(x+4,y+2,4,2,P.leaf2);px(x+3,y+4,2,2,P.leaf2);px(x+2,y+9,12,2,P.leafd);}
+      break;
+    case 'o':ground();px(x+3,y+14,10,1,'rgba(0,0,0,.25)');px(x+3,y+6,10,8,P.stone2);px(x+4,y+5,8,8,P.stone);px(x+5,y+6,3,2,'#d5dae6');break;
+    case 'C':{ground();const open=S.opened[S.land+':'+tx+','+ty];px(x+2,y+15,12,1,'rgba(0,0,0,.25)');px(x+2,y+5,12,10,'#3a2412');px(x+3,y+6,10,8,'#8a5a2b');
+      if(open)px(x+3,y+6,10,3,'#1a1008');else{px(x+3,y+9,10,1,'#f2b544');px(x+7,y+9,2,3,'#f2b544');if(Math.floor(t/350)%7===0)px(x+12,y+3,2,2,'#fff6d0');}break;}
+    case 'S':ground();px(x+7,y+9,2,6,'#5a3a22');px(x+2,y+3,12,7,'#3a2412');px(x+3,y+4,10,5,'#c79a5a');px(x+4,y+5,8,1,'#7a5530');px(x+4,y+7,6,1,'#7a5530');break;
+    case 'H':case 'D':{const ab=tileAt(tx,ty-1);
+      if(!(ab==='H'||ab==='D')){px(x,y,16,16,P.roof);for(let i=0;i<4;i++)px(x,y+i*4+3,16,1,P.roofd);px(x,y+13,16,3,P.roofd);}
+      else{px(x,y,16,16,'#efe2c4');px(x,y,16,2,'#b89a6a');
+        if(ch==='D'){px(x+4,y+4,8,12,P.door);px(x+5,y+5,6,11,'#2a1a10');px(x+9,y+10,1,1,'#f2b544');px(x+3,y+1,10,2,Ld.inn.kind==='inn'?'#d0453c':'#7fd8c6');}
+        else{px(x+4,y+5,8,6,'#3a2412');px(x+5,y+6,6,4,'#8fc4f0');px(x+7,y+6,1,4,'#3a2412');}}
+      break;}
+    case 'W':case 'G':{px(x,y,16,16,P.stone);for(let r=0;r<4;r++){px(x,y+r*4+3,16,1,P.stone2);px(x+(r%2?4:10),y+r*4,1,3,P.stone2);}
+      const ab=tileAt(tx,ty-1);if(ty===0||(ab!=='W'&&ab!=='G')){px(x+2,y,4,3,P.stone2);px(x+10,y,4,3,P.stone2);}
+      if(ch==='W'&&ty===1&&tx%2===0){px(x+6,y+5,4,6,'#10121a');if(S.conquered[S.land])px(x+7,y+6,2,4,'#f2b544');}
+      if(ch==='G'){const lft=tileAt(tx+1,ty)==='G';px(x+(lft?2:0),y+3,14,13,'#10121a');
+        if(!S.conquered[S.land]){for(let i=0;i<5;i++)px(x+(lft?3:1)+i*3,y+3,1,13,P.bars);px(x+(lft?2:0),y+8,14,1,P.bars);}
+        else{px(x+(lft?12:3),y+1,1,7,'#3a2412');px(x+(lft?13:4),y+1,4,3,'#e5484d');}}
+      break;}
+    default:ground();
+  }
+}
+const parts=[];
+function rustle(tx,ty){const P=L().pal;for(let i=0;i<7;i++)parts.push({x:tx*16+8,y:ty*16+11,vx:(Math.random()-.5)*1.8,vy:-Math.random()*1.7-.5,life:22,c:i%2?P.tgd:P.g2});}
+function sparkle(tx,ty,c){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:tx*16+8,y:ty*16+8,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4-.4,life:28,c:c||'#fff6d0',g:0});}}
+let mv=null;
+function drawWorld(t){
+  const Ld=L();
+  for(let y=0;y<15;y++)for(let x=0;x<20;x++)drawTile(x,y,Ld.map[y][x],t,Ld);
+  let kx=S.x,ky=S.y,frame=0,bob=0;
+  if(mv){kx=mv.fx+(mv.tx-mv.fx)*mv.p;ky=mv.fy+(mv.ty-mv.fy)*mv.p;frame=(mv.n%2)+1;bob=mv.p>.25&&mv.p<.75?-1:0;}
+  const X=Math.round(kx*16),Y=Math.round(ky*16);
+  px(X+3,Y+14,10,2,'rgba(0,0,0,.28)');
+  blit(wc,owRows(S.dir,frame),OWPAL(),X+2,Y+bob,S.dir==='left','#14121f');
+  const cell=mv?(mv.p>.5?[mv.tx,mv.ty]:[mv.fx,mv.fy]):[S.x,S.y];
+  if(tileAt(cell[0],cell[1])===','){const P=Ld.pal;px(X+1,Y+12,14,4,P.tg);for(let i=0;i<4;i++){px(X+2+i*4,Y+11,1,3,P.tgd);px(X+3+i*4,Y+12,1,2,P.tgd);}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g===0?0:.12;p.life--;if(p.life<=0){parts.splice(i,1);continue;}px(Math.round(p.x),Math.round(p.y),2,2,p.c);}
+}
+
+/* ---------- dialogue box ---------- */
+const screenEl=$('#screen'),tb=$('#tbox'),tbText=$('#tbText'),tbMenu=$('#tbMenu'),tbArrow=$('#tbArrow');
+let typeTimer=null,finishType=null,advance=null,menu=null;
+function stopType(){if(typeTimer){clearInterval(typeTimer);typeTimer=null;}finishType=null;}
+function say(text,{wait=true}={}){
+  return new Promise(res=>{
+    stopType();menu=null;advance=null;tbMenu.hidden=true;tbArrow.hidden=true;tb.hidden=false;
+    let i=0;
+    const done=()=>{stopType();tbText.textContent=text;
+      if(!wait){res();return;}
+      tbArrow.hidden=false;advance=()=>{advance=null;tbArrow.hidden=true;sfx('blip');res();};};
+    if(RM){done();return;}
+    finishType=done;tbText.textContent='';
+    typeTimer=setInterval(()=>{i+=2;tbText.textContent=text.slice(0,i);if(i%4===0)sfx('text');if(i>=text.length)done();},26);
+  });
+}
+function hideText(){stopType();advance=null;menu=null;tb.hidden=true;tbMenu.hidden=true;}
+function choose(opts,prompt){
+  return new Promise(res=>{
+    stopType();advance=null;tb.hidden=false;tbArrow.hidden=true;tbText.textContent=prompt||'';
+    const cols=opts.length>2?2:1;tbMenu.style.setProperty('--cols',cols);
+    tbMenu.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i?'':'sel'}">${esc(o[1])}</button>`).join('');
+    tbMenu.hidden=false;
+    menu={opts,idx:0,cols,pick:i=>{menu=null;tbMenu.hidden=true;sfx('select');res(opts[i][0]);}};
+  });
+}
+function menuMove(d){
+  if(!menu)return;const n=menu.opts.length,c=menu.cols;let i=menu.idx;
+  if(d==='left')i-=1;if(d==='right')i+=1;if(d==='up')i-=c;if(d==='down')i+=c;
+  menu.idx=(i+n)%n;[...tbMenu.children].forEach((b,j)=>b.classList.toggle('sel',j===menu.idx));sfx('text');
+}
+
+/* ---------- effects ---------- */
+const anim=(el,kf,opt)=>(RM||!el||!el.animate)?Promise.resolve():el.animate(kf,opt).finished.catch(()=>{});
+const BLINK=[{opacity:1,offset:0},{opacity:1,offset:.19},{opacity:0,offset:.2},{opacity:0,offset:.39},{opacity:1,offset:.4},{opacity:1,offset:.59},{opacity:0,offset:.6},{opacity:0,offset:.79},{opacity:1,offset:.8},{opacity:1,offset:1}];
+function popNum(text,x,y,good){const s=document.createElement('span');s.className='pop-num'+(good?' good':'');s.textContent=text;s.style.left=x+'%';s.style.top=y+'%';screenEl.appendChild(s);setTimeout(()=>s.remove(),950);}
+function shake(){screenEl.classList.remove('shake');void screenEl.offsetWidth;screenEl.classList.add('shake');setTimeout(()=>screenEl.classList.remove('shake'),400);}
+function itemPop(t,sub){const d=document.createElement('div');d.className='itempop';d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');screenEl.appendChild(d);setTimeout(()=>d.remove(),2500);}
+function glow(){const d=document.createElement('div');d.className='glow';screenEl.appendChild(d);setTimeout(()=>d.remove(),1100);}
+const hpCls=p=>p>.5?'':p>.2?'y':'r';
+function setBar(el,cur,max){if(!el)return;const p=Math.max(0,cur/max);el.style.width=(p*100)+'%';el.className=hpCls(p);}
+function renderHUD(){$('#hudLand').textContent=L().n;$('#landLabel').textContent=L().n;setBar($('#hudHp'),S.hp,S.maxHp);$('#hudHpTxt').textContent=S.hp+'/'+S.maxHp;}
+const knightPopX=()=>(S.x*16+8)/3.2,knightPopY=()=>(S.y*16)/2.4;
+
+/* ---------- spell terminal ---------- */
+const tlogEl=$('#tlog'),riddleEl=$('#riddle'),termEl=$('#terminal'),gameEl=$('#game'),cmdEl=$('#cmd');
+function tlog(kind,html){const d=document.createElement('div');d.className='l-'+kind;d.innerHTML=html;tlogEl.appendChild(d);while(tlogEl.children.length>140)tlogEl.firstChild.remove();tlogEl.scrollTop=tlogEl.scrollHeight;}
+let R=null,streak=0;const BAGS={};
+const ACT={attack:'Strike',potion:'Uncork a potion',flee:'Escape',lock:'Pick the lock',gate:'Open the gate',rest:'Rest'};
+function drawTask(tier){if(!BAGS[tier]||!BAGS[tier].length)BAGS[tier]=shuffle(TASKS.filter(t=>t.t===tier));return BAGS[tier].pop();}
+function regionTier(r){if(r===1)return 1;if(r===2)return Math.random()<.25?1:2;return Math.random()<.25?2:3;}
+function monTier(m){if(typeof m.tier==='string')return Math.random()<.55?m.tier:regionTier(Number(m.tier[1]));return regionTier(m.tier);}
+function renderTerm(){
+  $('#prompt').textContent='knight@'+L().slug+':~$';
+  if(!R){termEl.classList.remove('active');gameEl.classList.remove('riddling');$('#tState').textContent='WAITING';
+    riddleEl.innerHTML=`<p class="idle">No riddle right now. Explore the land: tall grass hides monsters, chests hold better gear and the castle holds a boss. When a riddle appears, type a Linux command here.</p>`;return;}
+  termEl.classList.add('active');gameEl.classList.add('riddling');$('#tState').textContent=ACT[R.action].toUpperCase();
+  riddleEl.innerHTML=`<div class="r-head"><span class="eyebrow">${esc(ACT[R.action])}</span><b>${esc(R.who)} asks</b><span class="tries">Try ${R.attempts+1} of 2</span></div>
+   <p class="q">${md(R.def.q)}</p>${R.def.ctx?`<pre>${esc(R.def.ctx)}</pre>`:''}
+   <div class="r-foot">${R.hinted?`<span class="hinttxt">Hint: ${md(R.def.h)}</span>`:`<button class="btn" type="button" id="hintBtn"${R.busy?' disabled':''}>Hint${R.action==='attack'&&!K().hintFree?' (halves damage)':''}</button>`}${streak>=2?`<span class="combo">Combo ×${streak}${streak>=comboN()?' · 1.5× strikes':''}</span>`:''}</div>`;
+}
+function riddle({action,who,tier,onWrong}){
+  return new Promise(resolve=>{
+    R={def:drawTask(tier),action,who,tier,attempts:0,hinted:false,onWrong,resolve,busy:false};
+    tlog('gold',esc(who)+' casts a riddle.');sfx('riddle');renderTerm();
+    if(FINE)cmdEl.focus({preventScroll:true});
+    else if(window.innerWidth<1060)termEl.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
+  });
+}
+function endRiddle(res){const r=R;R=null;renderTerm();if(FINE)cmdEl.blur();r.resolve(res);}
+function learn(input){cmdNames(input).forEach(c=>{if(!KNOWN.has(c))return;const sp=S.spells[c]||{n:0,ex:input};sp.n++;sp.ex=input;S.spells[c]=sp;});}
+function giveHint(){if(!R)return;if(!R.hinted){R.hinted=true;S.stats.hints++;}tlog('out','Hint: '+md(R.def.h));renderTerm();if(FINE)cmdEl.focus({preventScroll:true});}
+async function submit(v){
+  const input=v.trim();
+  if(!input){pressA();return;}
+  tlog('cmd','<span>$ </span>'+esc(input));
+  if(R&&R.busy)return;
+  if(R&&R.def.ca.includes(canon(input))){
+    S.stats.ok++;const first=R.attempts===0&&!R.hinted;streak=first?streak+1:0;learn(input);
+    if(R.def.o)R.def.o.split('\n').forEach(l=>tlog('out',esc(l)));
+    tlog('good','The spell works!');
+    endRiddle({ok:true,hinted:R.hinted,first});return;
+  }
+  if(builtin(input))return;
+  if(!R){tlog('out','No riddle is waiting. Type <code>help</code> for terminal commands.');return;}
+  R.attempts++;S.stats.bad++;streak=0;
+  let toks=input.split(/\s+/);if(toks[0]==='sudo'&&toks[1])toks=toks.slice(1);
+  const f=toks[0].startsWith('./')?'./script':toks[0];
+  tlog('bad',KNOWN.has(f)?'The spell fizzles. That command does not solve this riddle.':'bash: '+esc(toks[0])+': command not found');
+  sfx('wrong');R.busy=true;renderTerm();
+  if(R.onWrong)await R.onWrong();else tlog('out','The spirit waits patiently.');
+  R.busy=false;
+  if(S.hp<=0){endRiddle({ok:false,dead:true});return;}
+  if(R.attempts>=2){tlog('gold','The runes reveal the answer: <code>'+esc(R.def.a[0])+'</code>');endRiddle({ok:false,revealed:true});return;}
+  tlog('out','Try again. One more miss and the answer is revealed.');renderTerm();if(FINE)cmdEl.focus({preventScroll:true});
+}
+function builtin(input){
+  const [c,...a]=input.split(/\s+/);
+  switch(c){
+    case 'help':['hint       reveal a clue for the current riddle','man CMD    pocket manual for a Linux command','status     your knight\'s stats','spells     open your spellbook','clear      clear this log'].forEach(l=>tlog('out',esc(l)));return true;
+    case 'hint':if(!R)tlog('out','There is no riddle to hint at.');else giveHint();return true;
+    case 'man':if(!a[0])tlog('out','Which page? Try <code>man grep</code>.');else tlog('out',MAN[a[0]]?md(MAN[a[0]]):'No manual entry for '+esc(a[0])+' in this pocket edition.');return true;
+    case 'clear':tlogEl.innerHTML='';return true;
+    case 'status':tlog('out',esc(`Lv ${S.lvl} · HP ${S.hp}/${S.maxHp} · XP ${S.xp}/${need()} · ${SW().n} · attack ${atkVal()} · ${AR().n} · defense ${defVal()} · potions ${S.potions}`));return true;
+    case 'spells':if(!R)openDrawer('spells');else tlog('out','Finish the riddle first.');return true;
+  }
+  return false;
+}
+
+/* ---------- battle ---------- */
+const battleEl=$('#battle'),wipeEl=$('#wipe'),fadeEl=$('#fade'),hudEl=$('#hud');
+let B=null,inBattle=false;
+async function toBattle(){
+  sfx('encounter');
+  screenEl.classList.add('flash');await sleep(RM?30:620);screenEl.classList.remove('flash');
+  wipeEl.className='wipe in';await sleep(RM?30:720);
+  battleEl.hidden=false;hudEl.hidden=true;hideText();
+  wipeEl.className='wipe out';await sleep(RM?30:520);wipeEl.className='wipe';
+}
+async function fromBattle(){hideText();fadeEl.classList.add('on');await sleep(330);battleEl.hidden=true;hudEl.hidden=false;renderHUD();fadeEl.classList.remove('on');await sleep(250);}
+function updMe(instant){
+  const bar=$('#meBar');if(instant)bar.style.transition='none';setBar(bar,S.hp,S.maxHp);if(instant){void bar.offsetWidth;bar.style.transition='';}
+  $('#meHp').textContent=S.hp+'/'+S.maxHp;$('#meLv').textContent='Lv'+S.lvl;$('#meXp').style.width=(100*S.xp/need())+'%';
+}
+function countHp(from,to){
+  const el=$('#meHp'),t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/550);el.textContent=Math.round(from+(to-from)*p)+'/'+S.maxHp;if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function setupBattle(){
+  const m=B.m;battleEl.className='battle land'+S.land;
+  $('#foeName').textContent=m.n;$('#foeName').classList.toggle('boss-tag',!!m.boss);$('#foeLv').textContent='Lv'+m.lv;
+  const fb=$('#foeBar');fb.style.transition='none';setBar(fb,B.hp,B.max);void fb.offsetWidth;fb.style.transition='';
+  updMe(true);
+  ['#bFoe','#bMe','#cvFoe','#cvMe'].forEach(s=>$(s).getAnimations().forEach(a=>a.cancel()));
+  const w=Math.max(...SPR[m.spr].rows.map(r=>r.length));let u=m.boss?2.5:2.15;if(w>13)u*=.82;
+  drawSprite($('#cvFoe'),m.spr,m.pal,u+'cqw',m.flip);
+  drawSprite($('#cvMe'),'knightC',knightPal(),'1.8cqw');$('#meName').textContent=KN();
+  ['#bFoe','#bMe'].forEach(s=>{const e=$(s);e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter');});
+  $('#cvFoe').classList.add('idle');
+}
+async function knightStrike(dmg,crit){
+  await anim($('#cvMe'),[{transform:'none'},{transform:'translate(30%,-20%)'},{transform:'none'}],{duration:320,easing:'ease-in-out'});
+  sfx('hit');B.hp=Math.max(0,B.hp-dmg);setBar($('#foeBar'),B.hp,B.max);popNum('-'+dmg+(crit?'!':''),70,12);
+  await anim($('#bFoe'),BLINK,{duration:460});
+  await sleep(220);
+}
+async function foeStrike(){
+  const m=B.m,d=Math.max(1,m.atk-defVal()+rnd(-1,1));
+  say(`${m.n} strikes back!`,{wait:false});
+  await anim($('#bFoe'),[{transform:'none'},{transform:'translate(-24%,18%)'},{transform:'none'}],{duration:300,easing:'ease-in-out'});
+  sfx('hurt');shake();const from=S.hp;S.hp=Math.max(0,S.hp-d);updMe();countHp(from,S.hp);popNum('-'+d,20,50);
+  tlog('bad',esc(m.n)+' hits you for '+d+'.');
+  await anim($('#bMe'),BLINK,{duration:420});renderHUD();await sleep(200);
+}
+async function rewards(m){
+  S.stats.kills++;const xp=Math.round(m.hp*(K().xp||1));S.xp+=xp;
+  if(S.xp<need()){updMe();await say(`${KN()} gained ${xp} XP!`);}
+  else{
+    await say(`${KN()} gained ${xp} XP!`,{wait:false});
+    while(S.xp>=need()){
+      $('#meXp').style.width='100%';await sleep(800);
+      S.xp-=need();S.lvl++;S.maxHp=maxHpCalc();S.hp=S.maxHp;sfx('level');glow();
+      const bar=$('#meXp');bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';
+      updMe();renderHUD();await say(`${KN()} grew to Lv ${S.lvl}! Max HP is now ${S.maxHp}.`);
+    }
+    updMe();
+  }
+  if(K().regen&&S.hp<S.maxHp){const from=S.hp;S.hp=Math.min(S.maxHp,S.hp+K().regen);updMe();countHp(from,S.hp);renderHUD();sfx('heal');await say(`${KN()} catches a breath and recovers ${S.hp-from} HP.`);}
+  if((m.boss||Math.random()<(K().drop||.25))&&S.potions<5){S.potions++;await say(`${m.n} dropped a potion!`);}
+}
+async function battle(key,opts={}){
+  const m=MONS[key];B={m,key,hp:m.hp,max:m.hp,opts};inBattle=true;held.length=0;
+  await toBattle();setupBattle();await sleep(RM?0:760);
+  await say(m.boss?`${m.n} wants to fight!`:opts.castle?`${m.n} guards the castle!`:`A wild ${m.n} appeared!`);
+  let result=null;
+  while(!result){
+    const c=await choose([['fight','FIGHT'],['bag','BAG'],['book','BOOK'],['run','RUN']],`What will ${KN()} do?`);
+    if(c==='fight'){
+      say('Answer the riddle in the Spell Terminal!',{wait:false});
+      const r=await riddle({action:'attack',who:m.n,tier:monTier(m),onWrong:foeStrike});
+      if(r.dead){result='lose';break;}
+      if(!r.ok){await say('The riddle fades away. Your turn is lost.');continue;}
+      let dmg=atkVal()+rnd(0,2),crit=false;
+      if(streak>=comboN()){dmg=Math.round(dmg*1.5);crit=true;}
+      if(r.hinted&&!K().hintFree)dmg=Math.max(1,Math.floor(dmg/2));
+      say(KN()+' attacks!',{wait:false});
+      await knightStrike(dmg,crit);
+      await say((crit?'Combo strike! ':'')+`The ${SW().n} hits for ${dmg} damage!`);
+      if(B.hp<=0){sfx('faint');$('#cvFoe').classList.remove('idle');
+        await anim($('#bFoe'),[{transform:'none',opacity:1},{transform:'translateY(55%)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});
+        await say(`${m.n} fainted!`);await rewards(m);result='win';}
+    }else if(c==='bag'){
+      if(S.potions<=0){await say('Your bag has no potions left.');continue;}
+      const u=await choose([['use',`Potion ×${S.potions}`],['back','Back']],'A potion heals about half your HP. Its cork is sealed by a riddle.');
+      if(u!=='use')continue;
+      say('Unseal the potion in the Spell Terminal!',{wait:false});
+      const r=await riddle({action:'potion',who:m.n,tier:1,onWrong:foeStrike});
+      if(r.dead){result='lose';break;}
+      if(!r.ok){await say('The cork will not budge.');continue;}
+      S.potions--;const from=S.hp;S.hp=Math.min(S.maxHp,S.hp+Math.max(15,Math.round(S.maxHp*(K().potion||.45))));
+      sfx('heal');glow();updMe();countHp(from,S.hp);popNum('+'+(S.hp-from),20,50,true);renderHUD();
+      await say(`${KN()} recovered ${S.hp-from} HP!`);
+    }else if(c==='book'){openDrawer('spells');await drawerClosed();}
+    else if(c==='run'){
+      if(opts.noRun){await say("No! There's no running from a castle battle!");continue;}
+      say('Find an escape route in the Spell Terminal!',{wait:false});
+      const r=await riddle({action:'flee',who:m.n,tier:regionTier(S.land),onWrong:foeStrike});
+      if(r.dead){result='lose';break;}
+      if(!r.ok){await say("Can't escape!");continue;}
+      sfx('run');await say('Got away safely!');result='run';
+    }
+  }
+  if(result==='lose'){sfx('faint');await anim($('#bMe'),[{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});await say(KN()+' is out of strength...');}
+  await fromBattle();inBattle=false;B=null;save();
+  if(result==='lose')await blackout();
+  return result;
+}
+async function blackout(){
+  S.stats.deaths++;const [dx,dy]=L().inn.door;S.x=dx;S.y=dy+1;S.dir='down';S.hp=S.maxHp;save();renderHUD();
+  await say(`You hurry back to ${L().inn.n} and rest. HP fully restored. Your gear and spells are safe.`);
+}
+
+/* =========================================================
+   Extras: background music, knights + skins (Armory), title scene
+   ========================================================= */
+
+/* ---------- music ---------- */
+const TRACKS={bright:{n:'Bright',sub:'Meadow theme',src:'music/bright.mp3'},dark:{n:'Dark',sub:'Castle theme',src:'music/dark.mp3'}};
+const MUS={bufs:{},loading:{},node:null,gain:null,cur:null,want:null,armed:false,failed:{}};
+function musicGain(){
+  const a=actx();if(!a)return null;
+  if(!MUS.gain){MUS.gain=a.createGain();MUS.gain.gain.value=SET.music;MUS.gain.connect(a.destination);}
+  return MUS.gain;
+}
+function loadTrack(k){
+  if(MUS.bufs[k])return Promise.resolve(MUS.bufs[k]);
+  if(!MUS.loading[k]){
+    const a=actx();if(!a)return Promise.resolve(null);
+    MUS.loading[k]=fetch(TRACKS[k].src).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();})
+      .then(ab=>new Promise((res,rej)=>a.decodeAudioData(ab,res,rej)))
+      .then(b=>{MUS.bufs[k]=b;MUS.failed[k]=false;renderSetNow();return b;})
+      .catch(()=>{MUS.loading[k]=null;MUS.failed[k]=true;renderSetNow();return null;});
+  }
+  return MUS.loading[k];
+}
+async function playMusic(k=SET.track){
+  MUS.want=k;
+  if(!MUS.armed)return;
+  if(k==='off'||!TRACKS[k]||SET.music<=0){stopMusic();renderSetNow();return;}
+  if(MUS.cur===k&&MUS.node)return;
+  const a=actx();if(!a)return;
+  renderSetNow();
+  const buf=await loadTrack(k);
+  if(!buf||MUS.want!==k||(MUS.cur===k&&MUS.node))return;
+  stopMusic();
+  const s=a.createBufferSource(),fade=a.createGain();s.buffer=buf;s.loop=true;
+  fade.gain.setValueAtTime(0,a.currentTime);fade.gain.linearRampToValueAtTime(1,a.currentTime+1.4);
+  s.connect(fade).connect(musicGain());s.start();
+  MUS.node={s,fade};MUS.cur=k;renderSetNow();
+}
+function stopMusic(){
+  if(!MUS.node)return;const {s,fade}=MUS.node,a=AC;MUS.node=null;MUS.cur=null;
+  try{const t=a.currentTime;fade.gain.cancelScheduledValues(t);fade.gain.setValueAtTime(fade.gain.value,t);fade.gain.linearRampToValueAtTime(0,t+.5);s.stop(t+.55);}catch(e){try{s.stop();}catch(_){}}
+}
+// Browsers only allow audio after a key press or tap, so the first one starts the music.
+function armMusic(){if(MUS.armed)return;MUS.armed=true;actx();playMusic(SET.track);}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,armMusic,{capture:true}));
+function setTrack(k){SET.track=k;saveSet();if(k!=='off'&&SET.music<=0){SET.music=.5;if(MUS.gain)MUS.gain.gain.value=.5;}playMusic(k);renderSetNow();}
+function setMusicVol(v){
+  SET.music=v;saveSet();
+  if(MUS.gain&&AC)MUS.gain.gain.setTargetAtTime(v,AC.currentTime,.04);
+  if(v<=0)stopMusic();else if(!MUS.node)playMusic(SET.track);
+}
+function setSfxVol(v){SET.sfx=v;saveSet();if(SFXG&&AC)SFXG.gain.setTargetAtTime(v,AC.currentTime,.03);}
+
+/* ---------- knights ---------- */
+const HELMS=[['steel','Steel','#d5dae6'],['crimson','Crimson','#e0464c'],['gold','Gold','#f2c14e'],['obsidian','Obsidian','#4d4766'],['azure','Azure','#5b8ee8'],['jade','Jade','#4fbf8a'],['rose','Rose','#f29ac0'],['ivory','Ivory','#f6eedb'],['bronze','Bronze','#c27c3e']];
+const CRESTS=[['none','None',null],['red','Red plume','#e5484d'],['white','White plume','#f4ecd8'],['gold','Gold plume','#f2b544'],['blue','Blue plume','#5aa8ff'],['green','Green plume','#5ee08a'],['purple','Violet plume','#a070ff'],['black','Black plume','#26203a']];
+const BLADES=[['forged','Forged',null],['gold','Gold','#ffcf5a'],['crimson','Crimson','#ff6b6b'],['frost','Frost','#9fe6ff'],['shadow','Shadow','#8a6ce0'],['emerald','Emerald','#5ee08a'],['obsidian','Obsidian','#3a3550']];
+const SHIELDS=[['oak','Oak',['#7a5230','#f2b544']],['crimson','Crimson',['#a8323a','#f2c14e']],['azure','Azure',['#2f5fa8','#e8eef8']],['ebony','Ebony',['#2a2638','#86dccb']],['gilded','Gilded',['#d9a43a','#fff1b8']],['forest','Forest',['#2e6b45','#f2b544']],['royal','Royal',['#5b3a9e','#f2b544']]];
+const SKINSETS={helm:HELMS,crest:CRESTS,blade:BLADES,shield:SHIELDS};
+const SKINLBL={helm:'Helm',crest:'Crest',blade:'Blade',shield:'Shield'};
+const skinVal=(set,id)=>{const e=SKINSETS[set].find(x=>x[0]===id)||SKINSETS[set][0];return e[2];};
+
+const KNIGHTS=[
+ {id:'bash',n:'Sir Bash',sh:'BASH',t:'The Bourne Again',perk:'Balanced in every way. A steady pick for a first quest.',d:{helm:'steel',crest:'none',blade:'forged',shield:'oak'}},
+ {id:'zsh',n:'Dame Zsh',sh:'ZSH',t:'The Autocompleter',perk:'Combo strikes start after 2 first-try answers instead of 3.',combo:2,d:{helm:'azure',crest:'white',blade:'forged',shield:'azure'}},
+ {id:'grep',n:'Sir Grep',sh:'GREP',t:'The Seeker',perk:'Hints never weaken strikes.',hintFree:true,d:{helm:'jade',crest:'green',blade:'emerald',shield:'forest'}},
+ {id:'vim',n:'Dame Vim',sh:'VIM',t:'The Modal',perk:'+2 attack, but 4 less max HP.',atk:2,hp:-4,d:{helm:'obsidian',crest:'red',blade:'frost',shield:'ebony'}},
+ {id:'fish',n:'Sir Fish',sh:'FISH',t:'The Friendly',perk:'Potions heal 70% of max HP instead of 45%.',potion:.7,d:{helm:'ivory',crest:'blue',blade:'forged',shield:'azure'}},
+ {id:'awk',n:'Dame Awk',sh:'AWK',t:'The Field Warden',perk:'+2 defense and +2 max HP, but 1 less attack.',atk:-1,def:2,hp:2,d:{helm:'bronze',crest:'gold',blade:'forged',shield:'oak'}},
+ {id:'sed',n:'Sir Sed',sh:'SED',t:'The Stream Editor',perk:'Monsters drop potions twice as often.',drop:.5,d:{helm:'rose',crest:'purple',blade:'crimson',shield:'crimson'}},
+ {id:'tmux',n:'Dame Tmux',sh:'TMUX',t:'The Splitter',perk:'Earns 30% more XP from every battle.',xp:1.3,d:{helm:'steel',crest:'green',blade:'emerald',shield:'forest'}},
+ {id:'cron',n:'Sir Cron',sh:'CRON',t:'The Timely',perk:'Recovers 5 HP after every battle won.',regen:5,d:{helm:'azure',crest:'gold',blade:'gold',shield:'royal'}},
+ {id:'root',n:'Root',sh:'ROOT',t:'The Superuser',perk:'+1 attack, +1 defense, +4 max HP.',atk:1,def:1,hp:4,unlock:1,d:{helm:'crimson',crest:'gold',blade:'gold',shield:'crimson'}},
+ {id:'kernel',n:'Kernel Paladin',sh:'KERNEL',t:'Ring Zero',perk:'+3 defense, and potions heal 60%.',def:3,potion:.6,unlock:2,d:{helm:'gold',crest:'white',blade:'frost',shield:'gilded'}},
+ {id:'daemon',n:'Daemon Knight',sh:'DAEMON',t:'Runs in the Background',perk:'+3 attack, +6 max HP, and combos after 2 answers.',atk:3,hp:6,combo:2,unlock:3,d:{helm:'obsidian',crest:'purple',blade:'shadow',shield:'royal'}},
+];
+const UNLOCK_TXT={1:'Conquer the Gate of Grep',2:'Conquer the second castle',3:'Defeat the Kernel Wyrm'};
+UNLOCK_TXT[1]='Conquer '+LANDS[1].castle.n;UNLOCK_TXT[2]='Conquer '+LANDS[2].castle.n;UNLOCK_TXT[3]='Conquer '+LANDS[3].castle.n;
+
+const LKEY='shellknight.look';
+const LOOK={knight:'bash',skins:{},unl:{}};
+try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o&&typeof o==='object'){if(KNIGHTS.some(k=>k.id===o.knight))LOOK.knight=o.knight;LOOK.skins=o.skins||{};LOOK.unl=o.unl||{};}}catch(e){}
+const saveLook=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LOOK));}catch(e){}};
+const K=()=>KNIGHTS.find(k=>k.id===LOOK.knight)||KNIGHTS[0];
+const KN=()=>K().sh;
+const isUnlocked=k=>!k.unlock||!!LOOK.unl[k.unlock];
+const skinOf=(k=K())=>Object.assign({},k.d,LOOK.skins[k.id]||{});
+function syncUnlocks(){let ch=false;[1,2,3].forEach(n=>{if(S.conquered[n]&&!LOOK.unl[n]){LOOK.unl[n]=true;ch=true;}});if(!isUnlocked(K())){LOOK.knight='bash';ch=true;}if(ch)saveLook();}
+
+/* stats with the knight's perks */
+const atkVal=(k=K())=>Math.max(1,SW().atk+(S.lvl-1)+(k.atk||0));
+const defVal=(k=K())=>Math.max(0,AR().def+(k.def||0));
+const maxHpCalc=(k=K())=>30+6*(S.lvl-1)+(k.hp||0);
+const comboN=()=>K().combo||3;
+function applyKnightStats(){const m=maxHpCalc();if(S.maxHp!==m){const gain=m-S.maxHp;S.maxHp=m;S.hp=Math.max(1,Math.min(m,S.hp+Math.max(0,gain)));}}
+
+/* palettes for the sprites */
+function lookPal(k=K()){
+  const sk=skinOf(k),sh=skinVal('shield',sk.shield);
+  return {h:skinVal('helm',sk.helm),r:skinVal('crest',sk.crest),b:skinVal('blade',sk.blade)||SWORDS[S.sword].c,p:sh[0],P:sh[1]};
+}
+SPR.knightC={rows:["....rrr......","..rrrrrr.....",...SPR.knight.rows],pal:SPR.knight.pal};
+const CREST_OW={down:".....rr.....",up:".....rr.....",side:"..rrrr......"};
+const SIL={h:'#0d0f1c',v:'#0d0f1c',a:'#0d0f1c',g:'#0d0f1c',p:'#0d0f1c',P:'#0d0f1c',k:'#0d0f1c',l:'#0d0f1c',f:'#0d0f1c',r:'#0d0f1c',s:'#0d0f1c',c:'#0d0f1c'};
+function battlePal(k=K()){const L=lookPal(k);return {h:L.h,r:L.r,a:AR().c,s:L.b,p:L.p,P:L.P};}
+function owPal(k=K()){const L=lookPal(k);return {h:L.h,v:'#1b1e2b',a:AR().c,g:'#f2b544',p:L.p,P:L.P,k:L.b,l:'#4a4e63',f:'#2a1d16',r:L.r};}
+function drawOW(cv,k,dir,frame,scale,locked){
+  cv.width=14;cv.height=17;const c=cv.getContext('2d');c.clearRect(0,0,14,17);
+  blit(c,owRows(dir,frame),locked?SIL:owPal(k),1,1,dir==='left',locked?null:'#14121f');
+  if(scale){cv.style.width=14*scale+'px';cv.style.height=17*scale+'px';}
+}
+
+/* ---------- overlay (Settings + Armory), shared by title and game ---------- */
+const ovl=$('#ovl'),ovlCard=$('#ovlCard');let ovlKind=null,ovlBack=null,ovlTimer=0,armPreview=null;
+function openOvl(kind){
+  ovlBack=document.activeElement;ovlKind=kind;held.length=0;ovl.hidden=false;
+  ovlCard.className='ovl-card '+kind;
+  if(kind==='settings')renderSettings();else{armPreview=LOOK.knight;renderArmory();}
+  const f=ovlCard.querySelector(kind==='settings'?'[aria-checked="true"]':'.kcard2.on')||ovlCard.querySelector('button');
+  if(f)f.focus({preventScroll:true});
+  sfx('select');
+}
+function closeOvl(){
+  if(!ovlKind)return;ovlKind=null;ovl.hidden=true;clearInterval(ovlTimer);sfx('blip');
+  if(scene==='title'){drawTitleDuel();const b=tButtons()[tIdx];if(b&&FINE)b.focus({preventScroll:true});}
+  else{renderHUD();if(drawerOpen)renderDrawer();if(ovlBack&&document.contains(ovlBack))ovlBack.focus({preventScroll:true});}
+}
+ovl.addEventListener('click',e=>{
+  if(e.target===ovl||e.target.closest('[data-close]')){closeOvl();return;}
+  const tr=e.target.closest('[data-track]');if(tr){setTrack(tr.dataset.track);sfx('select');return;}
+  const kc=e.target.closest('[data-k]');if(kc){pickKnight(kc.dataset.k);return;}
+  const sw=e.target.closest('[data-skin]');if(sw){const [set,id]=sw.dataset.skin.split(':');pickSkin(set,id);return;}
+  if(e.target.closest('[data-reset]')){delete LOOK.skins[armPreview];saveLook();sfx('select');renderArmory('[data-reset]');}
+});
+ovl.addEventListener('input',e=>{
+  const t=e.target;if(t.id==='volMusic'){setMusicVol(+t.value/100);}
+  else if(t.id==='volSfx'){setSfxVol(+t.value/100);}
+  renderSetNow(true);
+});
+ovl.addEventListener('change',e=>{if(e.target.id==='volSfx')sfx('select');});
+
+/* spatial arrow-key focus for grids of buttons */
+function spatialMove(root,dir){
+  const els=[...root.querySelectorAll('button:not([disabled]),input[type=range]')].filter(el=>el.offsetParent!==null);
+  if(!els.length)return;const cur=document.activeElement;
+  if(!els.includes(cur)){els[0].focus();return;}
+  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+  for(const el of els){
+    if(el===cur)continue;const q=el.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;let main,cross;
+    if(dir==='left'){if(dx>-4)continue;main=-dx;cross=Math.abs(dy);}
+    else if(dir==='right'){if(dx<4)continue;main=dx;cross=Math.abs(dy);}
+    else if(dir==='up'){if(dy>-4)continue;main=-dy;cross=Math.abs(dx);}
+    else{if(dy<4)continue;main=dy;cross=Math.abs(dx);}
+    const d=main+cross*3;if(d<bd){bd=d;best=el;}
+  }
+  if(best){best.focus();best.scrollIntoView({block:'nearest'});sfx('text');}
+}
+function ovlKey(e){
+  const k=e.key,t=e.target;
+  if(k==='Escape'){e.preventDefault();closeOvl();return;}
+  const d=ARROWS[k];if(!d)return;
+  if(t.type==='range'&&(d==='left'||d==='right'))return; // native slider step
+  e.preventDefault();spatialMove(ovlCard,d);
+}
+
+/* settings panel */
+const pct=v=>Math.round(v*100)+'%';
+function renderSettings(){
+  ovlCard.innerHTML=`<header><h2>Settings</h2><button class="btn gold" type="button" data-close>Done</button></header>
+  <section class="set-grp"><h3>Music</h3>
+    <div class="seg" role="radiogroup" aria-label="Background music">${['bright','dark','off'].map(k=>`<button type="button" role="radio" data-track="${k}" aria-checked="${SET.track===k}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${k==='off'?'Off':TRACKS[k].n}</b><small>${k==='off'?'No music':TRACKS[k].sub}</small></button>`).join('')}</div>
+    <p class="set-status" id="setStatus"></p>
+  </section>
+  <section class="set-grp"><h3>Volume</h3>
+    <label class="rng"><span>Music</span><input type="range" id="volMusic" min="0" max="100" step="5" value="${Math.round(SET.music*100)}"><output id="volMusicOut">${pct(SET.music)}</output></label>
+    <label class="rng"><span>Effects</span><input type="range" id="volSfx" min="0" max="100" step="5" value="${Math.round(SET.sfx*100)}"><output id="volSfxOut">${pct(SET.sfx)}</output></label>
+  </section>
+  <p class="set-note">Use the arrow keys: up and down to move, left and right to change a slider. Esc closes.</p>`;
+  renderSetNow();
+}
+function renderSetNow(){
+  if(ovlKind!=='settings')return;
+  ovlCard.querySelectorAll('[data-track]').forEach(b=>{const k=b.dataset.track;b.setAttribute('aria-checked',String(SET.track===k));b.classList.toggle('playing',MUS.cur===k&&!!MUS.node);});
+  const st=$('#setStatus');
+  if(st){const k=SET.track;
+    st.textContent=k==='off'?'Music is off.':SET.music<=0?'Music volume is at 0.':MUS.failed[k]?`The ${TRACKS[k].n} track could not be loaded.`:MUS.cur===k&&MUS.node?`Now playing: ${TRACKS[k].n} (${TRACKS[k].sub.toLowerCase()})`:!MUS.armed?'Music starts after your first key press or tap.':'Loading the track…';}
+  const mo=$('#volMusicOut'),so=$('#volSfxOut');if(mo)mo.textContent=pct(SET.music);if(so)so.textContent=pct(SET.sfx);
+}
+
+/* armory panel */
+function statLine(k){
+  const d=(v,b)=>v===b?'':`<em class="${v>b?'up':'dn'}">${v>b?'+':''}${v-b}</em>`;
+  const ba=atkVal(KNIGHTS[0]),bd=defVal(KNIGHTS[0]),bh=maxHpCalc(KNIGHTS[0]);
+  return `<div><dt>Attack</dt><dd>${atkVal(k)}${d(atkVal(k),ba)}</dd></div><div><dt>Defense</dt><dd>${defVal(k)}${d(defVal(k),bd)}</dd></div><div><dt>Max HP</dt><dd>${maxHpCalc(k)}${d(maxHpCalc(k),bh)}</dd></div>`;
+}
+function renderArmory(refocus){
+  const k=KNIGHTS.find(x=>x.id===armPreview)||K(),un=isUnlocked(k),sk=skinOf(k),nUn=KNIGHTS.filter(isUnlocked).length;
+  const sw=set=>SKINSETS[set].map(([id,nm,c])=>{
+    const col=set==='shield'?c[0]:set==='blade'&&!c?SWORDS[S.sword].c:c;
+    return `<button type="button" class="sw${sk[set]===id?' on':''}${!col?' none':''}" data-skin="${set}:${id}" aria-pressed="${sk[set]===id}" title="${esc(nm)}" aria-label="${esc(nm)} ${SKINLBL[set].toLowerCase()}"${un?'':' disabled'} style="--c:${col||'transparent'}${set==='shield'?';--c2:'+c[1]:''}"></button>`;}).join('');
+  ovlCard.innerHTML=`<header><h2>Armory</h2><button class="btn gold" type="button" data-close>Done</button></header>
+  <div class="arm">
+    <div class="arm-hero">
+      <div class="arm-stage${un?'':' locked'}"><canvas id="armBig" aria-hidden="true"></canvas><canvas id="armWalk" aria-hidden="true"></canvas></div>
+      <h3>${un?esc(k.n):'Locked knight'}${k.id===LOOK.knight?' <span class="tag here">Your knight</span>':''}</h3>
+      <p class="arm-t">${un?esc(k.t):esc(UNLOCK_TXT[k.unlock])+' to unlock.'}</p>
+      <p class="arm-perk">${un?esc(k.perk):'Perk: '+esc(k.perk)}</p>
+      <dl class="arm-stats">${statLine(k)}</dl>
+    </div>
+    <div class="arm-side">
+      <h4>Knights <small>${nUn} of ${KNIGHTS.length} unlocked</small></h4>
+      <div class="roster">${KNIGHTS.map(x=>{const u=isUnlocked(x);return `<button type="button" class="kcard2${x.id===armPreview?' on':''}${x.id===LOOK.knight?' mine':''}${u?'':' lock'}" data-k="${x.id}" aria-pressed="${x.id===LOOK.knight}" aria-label="${u?esc(x.n):'Locked knight'}"><canvas data-cv="${x.id}" aria-hidden="true"></canvas><span>${u?esc(x.sh):'???'}</span></button>`;}).join('')}</div>
+      <h4>Skin <small>${un?'Looks only. Stats come from the knight and your gear.':'Unlock this knight to dress them.'}</small></h4>
+      <div class="skins">${['helm','crest','blade','shield'].map(s=>`<div class="skinrow"><span>${SKINLBL[s]}</span><div class="sws">${sw(s)}</div></div>`).join('')}</div>
+      <div class="drow"><button class="btn" type="button" data-reset${un&&LOOK.skins[k.id]?'':' disabled'}>Reset skin</button></div>
+    </div>
+  </div>`;
+  ovlCard.querySelectorAll('[data-cv]').forEach(cv=>{const x=KNIGHTS.find(q=>q.id===cv.dataset.cv);drawOW(cv,x,'down',0,3,!isUnlocked(x));});
+  const big=$('#armBig');
+  if(un)drawSprite(big,'knightC',battlePal(k),'7px');else{drawSprite(big,'knightC',SIL,'7px');}
+  const walk=$('#armWalk'),dirs=['down','right','up','left'];let i=0;
+  const step=()=>{drawOW(walk,k,dirs[Math.floor(i/4)%4],[0,1,0,2][i%4],4,!un);i++;};step();
+  clearInterval(ovlTimer);if(!RM)ovlTimer=setInterval(step,260);
+  if(refocus){const f=ovlCard.querySelector(refocus);if(f)f.focus({preventScroll:true});}
+}
+function pickKnight(id){
+  const k=KNIGHTS.find(x=>x.id===id);if(!k)return;
+  armPreview=id;
+  if(isUnlocked(k)){if(LOOK.knight!==id){LOOK.knight=id;saveLook();applyKnightStats();save();sfx('select');}else sfx('blip');}
+  else sfx('wrong');
+  renderArmory(`[data-k="${id}"]`);
+}
+function pickSkin(set,id){
+  const k=KNIGHTS.find(x=>x.id===armPreview);if(!k||!isUnlocked(k))return;
+  const cur=Object.assign({},LOOK.skins[k.id]||{});
+  if(k.d[set]===id)delete cur[set];else cur[set]=id;
+  if(Object.keys(cur).length)LOOK.skins[k.id]=cur;else delete LOOK.skins[k.id];
+  saveLook();sfx('select');renderArmory(`[data-skin="${set}:${id}"]`);
+}
+
+/* ---------- title scene: a big castle hidden in a night forest ---------- */
+const TS={cv:$('#tScene'),W:0,H:0,lay:null,run:false,last:0,mx:0,stars:[],flies:[],bats:[],shoot:null,cx:0,by:0};
+function mkLayer(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return [c,x];}
+function srand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function pine(c,x,base,h,col,hi){
+  for(let i=0;i<h;i++){const y=base-h+i,half=Math.floor(i*.34+(i%6)*.55)+(i<2?0:1);c.fillStyle=col;c.fillRect(x-half,y,half*2+1,1);if(hi&&half>1){c.fillStyle=hi;c.fillRect(x-half,y,1,1);}}
+  c.fillStyle=col;c.fillRect(x-1,base,3,3);
+}
+function tsBuild(){
+  const vw=innerWidth||800,vh=innerHeight||600,asp=vw/vh;let H=200,W=Math.round(H*asp);
+  if(W<210){W=210;H=Math.round(W/asp);}
+  TS.W=W;TS.H=H;TS.cv.width=W;TS.cv.height=H;
+  const wide=asp>1.2&&vw>=900;TS.cx=Math.round(wide?W*.7:W*.5);TS.by=Math.round(wide?H-44:H*.56);
+  const rnd2=srand(7),PAD=10;
+  // sky
+  const [sky,s]=mkLayer(W,H);
+  const bands=['#0a0c26','#10133a','#191a4c','#26205a','#3a2565','#55306e','#7a3b6e','#a4486b','#d0625f','#ee8a5c'];
+  const hz=TS.by-18,bh=hz/(bands.length-1);
+  for(let i=0;i<bands.length;i++){s.fillStyle=bands[i];s.fillRect(0,Math.floor(i*bh),W,Math.ceil(bh)+1);
+    if(i>0){s.fillStyle=bands[i-1];for(let x=0;x<W;x+=2)s.fillRect(x+(i%2),Math.floor(i*bh),1,1),s.fillRect(x+1-(i%2),Math.floor(i*bh)+2,1,1);}}
+  s.fillStyle=bands[bands.length-1];s.fillRect(0,hz,W,H-hz);
+  // moon
+  const mx=Math.round(wide?W*.42:W*.2),my=Math.round(Math.min(H*.2,40));TS.mx0=mx;
+  for(let r=26;r>14;r-=4){s.fillStyle=`rgba(246,236,200,${.035*(27-r)/4})`;s.beginPath();s.arc(mx,my,r,0,7);s.fill();}
+  for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++)if(x*x+y*y<=144){s.fillStyle=(x+3)*(x+3)+(y-2)*(y-2)<10||(x-5)*(x-5)+(y+4)*(y+4)<6?'#d9cfa8':'#f6ecc8';s.fillRect(mx+x,my+y,1,1);}
+  // far mountains
+  const ridge=(c,base,amp,f1,f2,col,ph)=>{c.fillStyle=col;for(let x=0;x<W;x++){const y=Math.round(base-amp*(.6*Math.sin(x*f1+ph)+.4*Math.sin(x*f2+ph*2)));c.fillRect(x,y,1,H-y);}};
+  ridge(s,TS.by-24,10,.031,.083,'#2c2459',1);
+  ridge(s,TS.by-12,7,.047,.11,'#211d4a',4);
+  TS.stars=[];for(let i=0;i<70;i++)TS.stars.push({x:Math.floor(rnd2()*W),y:Math.floor(rnd2()*(hz*.7)),p:rnd2()*6,b:rnd2()<.2});
+  // castle
+  const [cas,c]=mkLayer(W,H),cx=TS.cx,by=TS.by,ST='#57508a',SH='#3d3769',DK='#2c2654',RF='#7a2f55',RFS='#55203f';
+  const block=(x0,x1,y0,y1)=>{c.fillStyle=ST;c.fillRect(x0,y0,x1-x0,y1-y0);c.fillStyle=SH;const w=x1-x0,sx=x0+Math.ceil(w*.62);c.fillRect(sx,y0,x1-sx,y1-y0);
+    c.fillStyle=DK;for(let y=y0+4;y<y1;y+=5)c.fillRect(x0,y,w,1);for(let y=y0;y<y1;y+=5)for(let x=x0+((y/5)%2?2:5);x<x1;x+=7)c.fillRect(x,y,1,4);};
+  const crenel=(x0,x1,y)=>{for(let x=x0;x<x1;x+=4){c.fillStyle=x<x0+(x1-x0)*.62?ST:SH;c.fillRect(x,y-3,2,3);}};
+  const cone=(x0,x1,y,h)=>{const w=x1-x0;for(let i=0;i<h;i++){const hw=(w/2+1)*(i/h),m=(x0+x1)/2;c.fillStyle=RF;c.fillRect(Math.round(m-hw),y-h+i,Math.max(1,Math.round(hw)),1);c.fillStyle=RFS;c.fillRect(Math.round(m),y-h+i,Math.max(1,Math.round(hw)),1);}c.fillStyle=RFS;c.fillRect(x0-1,y-1,w+2,2);};
+  block(cx-64,cx+64,by-34,by+4);crenel(cx-64,cx+64,by-34);
+  [[-74,-54,66,24],[54,74,66,24],[-44,-30,84,20],[30,44,84,20]].forEach(([a,b,h,rh])=>{block(cx+a,cx+b,by-h,by+4);cone(cx+a,cx+b,by-h,rh);});
+  block(cx-24,cx+24,by-76,by+4);crenel(cx-24,cx+24,by-76);
+  block(cx-10,cx+10,by-114,by-76);crenel(cx-10,cx+10,by-114);cone(cx-12,cx+12,by-114,30);
+  c.fillStyle='#3a2a1e';c.fillRect(cx,by-152,1,10);
+  c.fillStyle='#14102a';c.beginPath();c.moveTo(cx-8,by+4);c.lineTo(cx-8,by-10);c.quadraticCurveTo(cx,by-20,cx+8,by-10);c.lineTo(cx+8,by+4);c.fill();
+  TS.wins=[[-67,-40],[59,-40],[-39,-62],[34,-62],[-17,-56],[-2,-100],[3,-100],[12,-50],[-17,-30],[12,-30],[-50,-20],[45,-20],[-64,-52],[63,-52]].map(([x,y],i)=>({x:cx+x,y:by+y,p:i*1.7}));
+  c.fillStyle='rgba(120,90,160,.18)';c.fillRect(0,0,W,H);
+  // forests: mid layer hides the castle base, front layer frames the clearing
+  const [mid,m]=mkLayer(W+PAD*2,H),[front,f]=mkLayer(W+PAD*4,H);
+  const r3=srand(31);
+  for(let x=-6;x<W+PAD*2+6;x+=5+Math.floor(r3()*4)){const dist=Math.abs(x-PAD-cx)/W,h=22+Math.floor(r3()*16)+Math.floor(dist*30);pine(m,x,by+12+Math.floor(r3()*6),h,'#223a55','#2f4d69');}
+  m.fillStyle='#223a55';m.fillRect(0,by+12,W+PAD*2,H);
+  const r4=srand(77),fScale=wide?.5:.22;
+  for(let x=-8;x<W+PAD*4+8;x+=6+Math.floor(r4()*5)){const rel=(x-PAD*2-cx)/W,edge=Math.min(1,Math.abs(rel)*2.2),h=Math.floor(14+r4()*10+edge*edge*(H*fScale));pine(f,x,by+34+Math.floor(r4()*8)+(TS.by<H*.7?Math.floor(H*.1):0),h,'#10202e','#183044');}
+  f.fillStyle='#10202e';f.fillRect(0,by+36+(TS.by<H*.7?Math.floor(H*.1):0),W+PAD*4,H);
+  // giant foreground trees at the edges
+  const [edge,e2]=mkLayer(W+PAD*6,H);
+  (wide?[[PAD*3+6,H+4,Math.floor(H*.95)],[PAD*3+W-8,H+4,Math.floor(H*.9)],[PAD*3+26,H+6,Math.floor(H*.6)],[PAD*3+W-30,H+6,Math.floor(H*.65)]]:[[PAD*3,H+4,Math.floor(H*.42)],[PAD*3+W,H+4,Math.floor(H*.38)]]).forEach(([x,b,h])=>pine(e2,x,b,h,'#070e16',null));
+  TS.lay={sky,cas,mid,front,edge,PAD};
+  TS.flies=[];for(let i=0;i<22;i++)TS.flies.push({x:rnd2()*W,y:by-10+rnd2()*(H-by+10),p:rnd2()*9,s:.2+rnd2()*.4});
+  TS.bats=[];for(let i=0;i<3;i++)TS.bats.push({x:-20-i*40,y:H*.25+i*9,v:.35+i*.07,p:i});
+}
+function tsDraw(t){
+  const {W,H,lay}=TS;if(!lay)return;const c=TS.cv.getContext('2d'),P=lay.PAD,sec=t/1000;c.imageSmoothingEnabled=false;
+  c.drawImage(lay.sky,0,0);
+  TS.stars.forEach(s=>{const on=Math.sin(sec*1.6+s.p)>-.3;if(!on&&!s.b)return;c.fillStyle=s.b?'#fff6d0':'#cdd2ff';c.fillRect(s.x,s.y,1,1);if(s.b&&on&&Math.sin(sec*1.6+s.p)>.8){c.fillRect(s.x-1,s.y,3,1);c.fillRect(s.x,s.y-1,1,3);}});
+  // shooting star
+  if(!TS.shoot&&Math.random()<.004)TS.shoot={x:Math.random()*W*.8,y:Math.random()*H*.25,l:0};
+  if(TS.shoot){const s=TS.shoot;s.l++;for(let i=0;i<8;i++){c.fillStyle=`rgba(255,246,208,${(8-i)/10})`;c.fillRect(Math.round(s.x+s.l*3-i*2),Math.round(s.y+s.l*1.2-i*.8),1,1);}if(s.l>26)TS.shoot=null;}
+  // drifting clouds in front of the moon
+  for(let i=0;i<3;i++){const cw=60+i*24,x=((sec*(3+i*1.5)+i*170)%(W+cw*2))-cw,y=18+i*16;c.fillStyle=i===1?'rgba(60,40,100,.55)':'rgba(40,30,80,.5)';c.fillRect(Math.round(x),y,cw,3);c.fillRect(Math.round(x+10),y-2,cw-30,2);c.fillRect(Math.round(x+18),y+3,cw-26,2);}
+  const ox=TS.mx;
+  c.drawImage(lay.cas,Math.round(ox*.3),0);
+  // castle windows and flag
+  TS.wins.forEach(w=>{const f=Math.sin(sec*2.3+w.p)+Math.sin(sec*5.1+w.p*2)*.4;c.fillStyle=f>-.9?(f>.6?'#ffe48a':'#ffc95a'):'#7a5530';c.fillRect(w.x+Math.round(ox*.3),w.y,2,3);});
+  const fx=TS.cx+1+Math.round(ox*.3),fy=TS.by-152;for(let i=0;i<9;i++){const yy=fy+Math.round(Math.sin(sec*6-i*.7)*1.2);c.fillStyle=i>6?'#b23440':'#e5484d';c.fillRect(fx+i,yy,1,4-Math.floor(i/4));}
+  // mist rolling through the forest
+  for(let i=0;i<4;i++){const y=TS.by-6+i*7,x=((sec*(4+i*2))%120)-120;c.fillStyle=`rgba(190,170,230,${.07+i*.02})`;for(let k=x;k<W;k+=120)c.fillRect(Math.round(k),y,80,4);}
+  c.drawImage(lay.mid,-P+Math.round(ox*.6),0);
+  // fireflies
+  TS.flies.forEach(f=>{f.x+=Math.sin(sec*.7+f.p)*f.s;f.y+=Math.cos(sec*.9+f.p)*f.s*.6;if(f.x<0)f.x+=W;if(f.x>W)f.x-=W;const g=Math.sin(sec*3+f.p);if(g>0){c.fillStyle=g>.7?'#fff3a0':'#c9e36a';c.fillRect(Math.round(f.x+ox),Math.round(f.y),1,1);}});
+  c.drawImage(lay.front,-P*2+Math.round(ox*1.1),0);
+  // bats
+  TS.bats.forEach(b=>{b.x+=b.v;if(b.x>W+30){b.x=-30-Math.random()*200;b.y=H*.15+Math.random()*H*.3;}const y=Math.round(b.y+Math.sin(sec*3+b.p)*4),x=Math.round(b.x),up=Math.floor(sec*8+b.p)%2;c.fillStyle='#120d22';c.fillRect(x,y,3,2);if(up){c.fillRect(x-3,y-2,3,1);c.fillRect(x+3,y-2,3,1);c.fillRect(x-2,y-1,2,1);c.fillRect(x+3,y-1,2,1);}else{c.fillRect(x-3,y+1,3,1);c.fillRect(x+3,y+1,3,1);}});
+  c.drawImage(lay.edge,-P*3+Math.round(ox*2),0);
+}
+function tsLoop(t){
+  if(!TS.run)return;requestAnimationFrame(tsLoop);
+  TS.mx+=(TS.tmx-TS.mx)*.06;
+  if(t-TS.last<(RM?1000:40))return;TS.last=t;tsDraw(t);
+}
+TS.mx=0;TS.tmx=0;
+function tsStart(){if(TS.run)return;if(!TS.lay)tsBuild();TS.run=true;tsDraw(performance.now());requestAnimationFrame(tsLoop);}
+function tsStop(){TS.run=false;}
+addEventListener('resize',()=>{if(scene==='title'){tsBuild();tsDraw(performance.now());}else TS.lay=null;});
+$('#title').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')TS.tmx=((e.clientX/innerWidth)-.5)*-6;});
+function drawTitleDuel(){
+  drawSprite($('#tKnight'),'knightC',battlePal(),'6px');
+  $('#tKname').textContent=K().n;
+}
+
+/* ---------- movement ---------- */
+let scene='title',busyLock=false,drawerOpen=false,stepsSince=0,stepN=0,lastBump=0;
+const held=[];
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const STEP=170;
+const sealMsg=()=>`A magic seal blocks the road north. Conquer ${L().castle.n} to break it.`;
+function bump(){const t=performance.now();if(t-lastBump>260){sfx('bump');lastBump=t;}}
+function tryStep(dir){
+  S.dir=dir;const [dx,dy]=DIRS[dir];const nx=S.x+dx,ny=S.y+dy;const ch=tileAt(nx,ny);
+  if(ch==='N'&&!exitOpen()){bump();held.length=0;run(()=>say(sealMsg()));return;}
+  if(SOLID.has(ch)){bump();return;}
+  mv={fx:S.x,fy:S.y,tx:nx,ty:ny,t0:performance.now(),p:0,n:stepN++};
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  if(scene!=='world')return;
+  if(mv){mv.p=Math.min(1,(t-mv.t0)/STEP);if(mv.p>=1){S.x=mv.tx;S.y=mv.ty;mv=null;arrive();}}
+  if(!mv&&!busyLock&&!inBattle&&!drawerOpen&&held.length)tryStep(held[held.length-1]);
+  if(!inBattle)drawWorld(t);
+}
+function arrive(){
+  stepsSince++;const ch=tileAt(S.x,S.y);
+  if(ch==='N'){run(()=>changeLand(S.land+1,'south'));return;}
+  if(ch==='P'){run(()=>changeLand(S.land-1,'north'));return;}
+  if(ch===','){rustle(S.x,S.y);if(stepsSince>=4&&Math.random()<.13){stepsSince=0;run(()=>battle(pick(L().mons)));return;}}
+  if(stepsSince%5===0)save();
+}
+async function run(fn){
+  if(busyLock)return;busyLock=true;held.length=0;
+  try{await fn();}catch(e){console.error(e);}
+  finally{hideText();busyLock=false;save();renderHUD();renderTerm();}
+}
+async function changeLand(n,side,pos){
+  fadeEl.classList.add('on');await sleep(330);
+  S.land=n;const p=pos||(side==='south'?LANDS[n].fromSouth:LANDS[n].fromNorth);S.x=p[0];S.y=p[1];S.dir=side==='north'?'down':'up';
+  parts.length=0;renderHUD();renderTerm();drawWorld(performance.now());save();
+  fadeEl.classList.remove('on');await sleep(220);showBanner();
+}
+function showBanner(){
+  const b=$('#banner');b.innerHTML=esc(L().n)+`<small>${S.conquered[S.land]?'Castle conquered':esc(L().castle.n)+' awaits'}</small>`;
+  b.classList.add('show');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>b.classList.remove('show'),2600);
+}
+
+/* ---------- interactions ---------- */
+function pressA(){
+  if(scene!=='world'||drawerOpen)return;
+  if(finishType){finishType();return;}
+  if(advance){advance();return;}
+  if(menu){menu.pick(menu.idx);return;}
+  if(!busyLock&&!inBattle&&!mv)interact();
+}
+function pressB(){
+  if(scene!=='world')return;
+  if(drawerOpen){closeDrawer();return;}
+  if(menu){const i=menu.opts.findIndex(o=>o[0]==='back'||o[0]==='no');if(i>=0)menu.pick(i);return;}
+  if(finishType){finishType();return;}
+  if(advance)advance();
+}
+function interact(){
+  const [dx,dy]=DIRS[S.dir];const fx=S.x+dx,fy=S.y+dy,ch=tileAt(fx,fy),k=fx+','+fy;
+  if(ch==='C')run(()=>chestEvent(fx,fy));
+  else if(ch==='S')run(()=>say(L().signs[k]||'The words have worn away.'));
+  else if(ch==='D')run(innEvent);
+  else if(ch==='G')run(castleEvent);
+  else if(ch==='~')run(()=>say(L().lava?'Lava bubbles and hisses. Better keep your distance.':'The water is cool and clear.'));
+  else if(ch==='N'&&!exitOpen())run(()=>say(sealMsg()));
+}
+async function overworldHit(d,msg){
+  S.hp=Math.max(0,S.hp-d);sfx('hurt');shake();popNum('-'+d,knightPopX(),knightPopY());renderHUD();
+  tlog('bad',esc(msg));say(msg,{wait:false});await sleep(550);
+}
+const trap=()=>overworldHit(Math.max(1,3*S.land-Math.floor(defVal()/2)),'A needle trap pricks you!');
+const arrows=()=>overworldHit(Math.max(1,4*S.land+1-defVal()),'Arrows rain from the walls!');
+async function faintOverworld(){sfx('faint');await say(KN()+' is out of strength...');await blackout();}
+async function chestEvent(x,y){
+  const key=S.land+':'+x+','+y;
+  if(S.opened[key]){await say('The chest is empty.');return;}
+  await say('A chest sealed with a rune lock. Wrong spells spring a needle trap.');
+  say('Pick the lock in the Spell Terminal!',{wait:false});
+  const r=await riddle({action:'lock',who:'The rune lock',tier:regionTier(S.land),onWrong:trap});
+  if(r.dead){await faintOverworld();return;}
+  if(!r.ok){await say('The lock reseals itself. Try again whenever you like.');return;}
+  S.opened[key]=true;sfx('open');sparkle(x,y,'#f2b544');save();
+  const loot=L().chests[x+','+y]||{potions:1};let got=false;
+  if(loot.sword&&loot.sword>S.sword){S.sword=loot.sword;got=true;itemPop(SW().n,'Attack '+SW().atk);await say(`You found the ${SW().n}! Attack is now ${SW().atk}.`);}
+  if(loot.armor&&loot.armor>S.armor){S.armor=loot.armor;got=true;itemPop(AR().n,'Defense '+AR().def);await say(`You found ${AR().n}! Defense is now ${AR().def}.`);}
+  if(loot.potions){const add=Math.min(loot.potions,5-S.potions);S.potions+=add;if(!got)itemPop(`${add} potion${add===1?'':'s'}`,'Added to the bag');
+    await say(add>0?`${got?'You also find':'You found'} ${add} potion${add===1?'':'s'}.`:'There are potions inside, but your bag is full.');}
+}
+async function innEvent(){
+  const inn=L().inn;
+  const c=await choose([['rest','Rest'],['no','Leave']],inn.kind==='inn'?`${inn.n}: "Rest by the fire? Answer one riddle and the room is yours."`:`${inn.n}: the spirit offers healing in return for a little knowledge.`);
+  if(c!=='rest')return;
+  say('Answer the riddle in the Spell Terminal!',{wait:false});
+  const r=await riddle({action:'rest',who:inn.kind==='inn'?'The innkeeper':'The shrine spirit',tier:1,onWrong:null});
+  if(!r.ok){await say('"Not quite. Come back any time."');return;}
+  fadeEl.classList.add('on');sfx('heal');await sleep(RM?50:800);
+  S.hp=S.maxHp;let extra='';if(inn.kind==='shrine'&&S.potions<5){S.potions++;extra=' The spirit fills a potion for you.';}
+  renderHUD();fadeEl.classList.remove('on');sparkle(S.x,S.y,'#7fd8c6');
+  await say('HP fully restored!'+extra);
+}
+async function castleEvent(){
+  const C=L().castle;
+  if(S.conquered[S.land]){await say(`Your banner flies over ${C.n}.`);return;}
+  const c=await choose([['storm','Storm the gate'],['no','Not yet']],`${C.n}. Two guards and their lord wait inside, and there is no running once you enter.`);
+  if(c!=='storm')return;
+  say('A voice booms from the walls. Answer in the Spell Terminal!',{wait:false});
+  const r=await riddle({action:'gate',who:'The gatekeeper',tier:regionTier(S.land),onWrong:arrows});
+  if(r.dead){await faintOverworld();return;}
+  if(!r.ok){await say('The portcullis stays shut.');return;}
+  sfx('open');await say('The portcullis grinds open!');
+  for(let i=0;i<2;i++){
+    const res=await battle(C.guards[i],{noRun:true,castle:true});if(res!=='win')return;
+    await say(i===0?'Another guard charges out!':'The doors of the great hall swing open...');
+  }
+  const res=await battle(C.boss,{noRun:true,castle:true});if(res!=='win')return;
+  await conquer();
+}
+async function conquer(){
+  const C=L().castle;S.conquered[S.land]=true;S.hp=S.maxHp;sfx('win');sparkle(S.x,S.y-1,'#f2b544');renderHUD();save();
+  await say(`${C.n} has fallen! Your banner rises over its towers.`);
+  const nk=KNIGHTS.find(k=>k.unlock===S.land);
+  if(nk&&!LOOK.unl[S.land]){LOOK.unl[S.land]=true;saveLook();itemPop(nk.n,'Knight unlocked');sfx('level');await say(`A new knight joins your cause: ${nk.n}, ${nk.t}! Choose them in the Armory.`);}
+  if(C.reward==='win'){S.won=true;save();await ending();return;}
+  if(C.reward>S.sword){S.sword=C.reward;itemPop(SW().n,'Attack '+SW().atk);await say(`In the throne room you claim the ${SW().n}! Attack is now ${SW().atk}.`);}
+  await say(`The seal on the north road breaks. ${LANDS[S.land+1].n} is open!`);
+}
+async function ending(){
+  const tot=S.stats.ok+S.stats.bad,acc=tot?Math.round(100*S.stats.ok/tot):0;
+  const d=document.createElement('div');d.className='ending';
+  d.innerHTML=`<h2>The realm is free</h2><p>Segfault, the Kernel Wyrm, crashes from the Fortress of Root.</p>
+   <div class="roll"><div>${Object.keys(S.spells).sort().map(k=>`<span>${esc(S.spells[k].ex)}</span>`).join('')}</div></div>
+   <p>Lv ${S.lvl} · ${S.stats.ok} riddles · ${acc}% accuracy · ${Object.keys(S.spells).length} spells mastered</p>
+   <div class="row"><button class="btn gold" type="button" data-e="stay">Keep exploring</button><button class="btn" type="button" data-e="title">Title screen</button></div>`;
+  screenEl.appendChild(d);d.querySelector('button').focus({preventScroll:true});
+  const ch=await new Promise(res=>d.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)res(b.dataset.e);}));
+  d.remove();if(ch==='title')setTimeout(quitToTitle,0);
+}
+
+/* ---------- menu drawer ---------- */
+const drawer=$('#drawer'),scrim=$('#scrim');let drawerWait=[];
+function openDrawer(section){
+  if(scene!=='world'||R||drawerOpen)return;
+  renderDrawer();drawerOpen=true;held.length=0;scrim.hidden=false;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');
+  if(section)['lands','spells','help'].forEach(s=>{$('#d'+s[0].toUpperCase()+s.slice(1)).open=s===section;});
+  $('#closeDrawer').focus({preventScroll:true});sfx('select');
+}
+function closeDrawer(){
+  if(!drawerOpen)return;drawerOpen=false;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.hidden=true;sfx('blip');
+  if(document.activeElement&&drawer.contains(document.activeElement))document.activeElement.blur();
+  const w=drawerWait;drawerWait=[];w.forEach(f=>f());
+}
+const drawerClosed=()=>new Promise(r=>drawerWait.push(r));
+function renderDrawer(){
+  const tot=S.stats.ok+S.stats.bad,acc=tot?Math.round(100*S.stats.ok/tot):0;
+  $('#kcard').innerHTML=`<canvas id="kcv" aria-label="Your knight"></canvas><dl><dt>Knight</dt><dd>${esc(K().n)}</dd><dt>Level</dt><dd>${S.lvl}</dd><dt>Sword</dt><dd>${esc(SW().n)} · ATK ${atkVal()}</dd><dt>Armor</dt><dd>${esc(AR().n)} · DEF ${defVal()}</dd><dt>Potions</dt><dd>${S.potions} of 5</dd><dt>Riddles</dt><dd>${S.stats.ok} solved · ${acc}%</dd></dl>
+   <div class="bars"><div class="hprow"><em>HP</em><div class="bar"><i id="kHp"></i></div><span>${S.hp}/${S.maxHp}</span></div>
+   <div class="hprow"><em style="background:var(--xp)">XP</em><div class="xpbar" style="flex:1"><i style="width:${100*S.xp/need()}%"></i></div><span>${S.xp}/${need()}</span></div></div>`;
+  setBar($('#kHp'),S.hp,S.maxHp);
+  drawOW($('#kcv'),K(),'down',0,4.5);
+  const isOpen=n=>n===1||!!S.conquered[n-1];
+  $('#landsSum').textContent=[1,2,3].filter(isOpen).length+' of 3 open';
+  $('#landsBody').innerHTML=[1,2,3].map(n=>{
+    const Ld=LANDS[n],op=isOpen(n),here=n===S.land,ch=Object.keys(Ld.chests).filter(k=>S.opened[n+':'+k]).length;
+    const tag=here?'<span class="tag here">You are here</span>':S.conquered[n]?'<span class="tag won">Conquered</span>':op?'<span class="tag">Open</span>':'<span class="tag sealed">Sealed</span>';
+    return `<div class="land"><b>${op?esc(Ld.n):'Unknown land'}</b>${tag}<small>${op?`${esc(Ld.castle.n)} · chests ${ch} of 2`:'Conquer '+esc(LANDS[n-1].castle.n)+' to break the seal'}</small>${op&&!here&&!inBattle&&!busyLock?`<button class="btn" type="button" data-travel="${n}">Travel</button>`:''}</div>`;
+  }).join('');
+  const ks=Object.keys(S.spells).sort();
+  $('#spellsSum').textContent=ks.length+' learned';
+  $('#spellsBody').innerHTML=ks.length?`<div class="spells">${ks.map(k=>`<div class="spell"><b>${esc(k)}</b><code>${esc(S.spells[k].ex)}</code><small>cast ${S.spells[k].n}×</small></div>`).join('')}</div>`:'<p class="help">No spells yet. Every command you get right is written here.</p>';
+  $('#armoryBtn').disabled=inBattle||busyLock;
+  $('#quitBtn').disabled=inBattle||busyLock;
+}
+drawer.addEventListener('click',e=>{
+  const t=e.target.closest('[data-travel]');
+  if(t){const n=+t.dataset.travel;closeDrawer();run(()=>changeLand(n,'south',LANDS[n].start));}
+});
+$('#closeDrawer').addEventListener('click',closeDrawer);
+scrim.addEventListener('click',closeDrawer);
+$('#armoryBtn').addEventListener('click',()=>{if(!inBattle&&!busyLock)openOvl('armory');});
+$('#settingsBtn').addEventListener('click',()=>openOvl('settings'));
+$('#quitBtn').addEventListener('click',()=>{if(!inBattle&&!busyLock)quitToTitle();});
+
+/* ---------- title screen ---------- */
+const titleEl=$('#title');let tIdx=0,newArmed=false;
+const tButtons=()=>[...$('#tmenu').querySelectorAll('button')].filter(b=>!b.hidden);
+function selectT(i){const bs=tButtons();tIdx=(i+bs.length)%bs.length;bs.forEach((b,j)=>b.classList.toggle('sel',j===tIdx));}
+function buildTitle(){
+  drawTitleDuel();tsStart();
+  drawSprite($('#tSlime'),'slime',null,'6px');
+  updateTitle();
+}
+function updateTitle(){
+  const has=hasSave();
+  $('#tPlay').firstChild.textContent=has?'Continue':'Play';
+  $('#tPlaySub').textContent=has?`Lv ${S.lvl} · ${LANDS[S.land].n}`:'Start your quest';
+  $('#tNew').hidden=!has;newArmed=false;$('#tNew').classList.remove('warn');$('#tNew').firstChild.textContent='New game';$('#tNewSub').textContent='Erase the save and start over';
+  drawTitleDuel();selectT(0);
+}
+function activateT(b){
+  const t=b.dataset.t;
+  if(t==='play')startGame(false);
+  else if(t==='new'){
+    if(!newArmed){newArmed=true;b.classList.add('warn');b.firstChild.textContent='Erase save?';$('#tNewSub').textContent='Press again to confirm';return;}
+    startGame(true);
+  }
+  else if(t==='how'){$('#how').hidden=!$('#how').hidden;}
+  else if(t==='knights')openOvl('armory');
+  else if(t==='settings')openOvl('settings');
+}
+$('#tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectT(tButtons().indexOf(b));activateT(b);});
+$('#tmenu').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b)selectT(tButtons().indexOf(b));});
+async function startGame(isNew){
+  actx();sfx('select');
+  if(isNew){S=fresh();streak=0;}
+  applyKnightStats();if(isNew)S.hp=S.maxHp;
+  const first=!S.started;S.started=true;save();
+  titleEl.classList.add('leaving');await sleep(RM?0:560);
+  titleEl.hidden=true;titleEl.classList.remove('leaving');tsStop();gameEl.hidden=false;scene='world';window.scrollTo(0,0);
+  tlogEl.innerHTML='';tlog('gold','Spell Terminal ready. Riddles appear here.');tlog('out','Type <code>help</code> to list terminal commands.');
+  renderHUD();renderTerm();drawWorld(performance.now());
+  await sleep(260);showBanner();
+  if(first)run(async()=>{
+    await say("Monsters born from bad commands have overrun the realm's shell.");
+    await say('Every action is a riddle. Answer it with a real Linux command in the Spell Terminal.');
+    await say(FINE?'Walk with the arrow keys, and use them to choose options too. Press Enter to read signs and open chests. Tall grass hides monsters!':'Walk with the D-pad. Press A to read signs and open chests. Tall grass hides monsters!');
+    await say('Open MENU to see the other lands, your spellbook and your stats.');
+  });
+}
+function quitToTitle(){if(R)return;closeDrawer();hideText();save();held.length=0;scene='title';gameEl.hidden=true;titleEl.hidden=false;$('#how').hidden=true;TS.lay=null;tsStart();updateTitle();window.scrollTo(0,0);}
+
+/* ---------- input ---------- */
+const ARROWS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+function moveFocus(root,dir){
+  const els=[...root.querySelectorAll('button:not([disabled]),summary')].filter(el=>el.offsetParent!==null);
+  if(!els.length)return;const i=els.indexOf(document.activeElement);
+  els[i<0?0:(i+dir+els.length)%els.length].focus();sfx('text');
+}
+const KEYDIR={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+document.addEventListener('keydown',e=>{
+  const tgt=e.target instanceof Element?e.target:document.body;
+  if(ovlKind){ovlKey(e);return;}
+  if(scene==='title'){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectT(tIdx+(e.key==='ArrowDown'?1:-1));sfx('text');}
+    else if((e.key==='Enter'||e.key===' ')&&!tgt.closest('button')){e.preventDefault();activateT(tButtons()[tIdx]);}
+    return;
+  }
+  if(tgt.closest('input,textarea')){
+    // With no riddle waiting, the arrow keys still drive the game even if the terminal has focus.
+    if(!R&&ARROWS[e.key]){cmdEl.blur();}
+    else{if(e.key==='Escape')cmdEl.blur();return;}
+  }
+  if(drawerOpen){
+    if(e.key==='Escape'||e.key==='m'||e.key==='M'){e.preventDefault();closeDrawer();return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();moveFocus(drawer,e.key==='ArrowDown'?1:-1);}
+    return;
+  }
+  const end=screenEl.querySelector('.ending');
+  if(end){
+    if(ARROWS[e.key]){e.preventDefault();moveFocus(end,(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1);}
+    else if((e.key==='Enter'||e.key===' ')&&!tgt.closest('button')){e.preventDefault();const f=end.querySelector('button');if(f)f.click();}
+    return;
+  }
+  const d=KEYDIR[e.key];
+  if(d){e.preventDefault();if(menu){menuMove(d);return;}if(!held.includes(d))held.push(d);return;}
+  if(e.key==='Enter'||e.key===' '||e.key==='z'||e.key==='Z'){if(tgt.closest('button')&&!(e.key==='z'||e.key==='Z'))return;e.preventDefault();if(!e.repeat)pressA();return;}
+  if(e.key==='Escape'||e.key==='x'||e.key==='X'){e.preventDefault();pressB();return;}
+  if(e.key==='m'||e.key==='M'){e.preventDefault();if(!busyLock)openDrawer();}
+});
+document.addEventListener('keyup',e=>{const d=KEYDIR[e.key];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1);}});
+window.addEventListener('blur',()=>{held.length=0;});
+document.querySelectorAll('[data-dir]').forEach(b=>{
+  const d=b.dataset.dir;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();actx();if(menu){menuMove(d);return;}if(!held.includes(d))held.push(d);b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});
+  const up=()=>{const i=held.indexOf(d);if(i>=0)held.splice(i,1);b.classList.remove('on');};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up));
+});
+$('#btnA').addEventListener('click',()=>{actx();pressA();});
+$('#btnB').addEventListener('click',()=>{actx();pressB();});
+$('#padMenu').addEventListener('click',()=>{if(!busyLock)openDrawer();});
+$('#menuBtn').addEventListener('click',()=>{if(!busyLock)openDrawer();});
+tbMenu.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&menu){e.stopPropagation();menu.pick(+b.dataset.i);}});
+tb.addEventListener('click',e=>{if(!e.target.closest('[data-i]'))pressA();});
+screenEl.addEventListener('pointerdown',()=>{if(!R&&document.activeElement===cmdEl)cmdEl.blur();});
+riddleEl.addEventListener('click',e=>{if(e.target.closest('#hintBtn'))giveHint();});
+const cmdHist=[];let histIx=0;
+$('#cli').addEventListener('submit',e=>{e.preventDefault();const v=cmdEl.value;cmdEl.value='';if(v.trim()){cmdHist.push(v.trim());histIx=cmdHist.length;}submit(v);});
+cmdEl.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'){if(histIx>0){histIx--;cmdEl.value=cmdHist[histIx];}e.preventDefault();}
+  else if(e.key==='ArrowDown'){if(histIx<cmdHist.length-1){histIx++;cmdEl.value=cmdHist[histIx];}else{histIx=cmdHist.length;cmdEl.value='';}e.preventDefault();}
+});
+
+/* ---------- boot ---------- */
+function start(data){
+  if(data&&data.S)S=Object.assign(fresh(),data.S);else loadSave();
+  syncUnlocks();applyKnightStats();
+  buildTitle();renderTerm();renderHUD();requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+})();
+</script>
+</body>
+</html>
